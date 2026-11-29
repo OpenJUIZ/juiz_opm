@@ -245,3 +245,80 @@ fn every_example_draws_abbreviated() {
         }
     }
 }
+
+/// The boxes of the texts in an abbreviated SVG, as `draw` estimates text widths.
+fn text_boxes(svg: &str) -> Vec<(String, (f64, f64, f64, f64))> {
+    let attr = |tag: &str, name: &str| -> Option<String> {
+        let k = format!(" {}=\"", name);
+        let i = tag.find(&k)? + k.len();
+        Some(tag[i..i + tag[i..].find('"')?].to_string())
+    };
+    let mut out = vec![];
+    for part in svg.split("<text ").skip(1) {
+        let (tag, rest) = part.split_once('>').unwrap();
+        let s = rest.split_once("</text>").unwrap().0;
+        let s = s
+            .replace("&lt;", "<")
+            .replace("&gt;", ">")
+            .replace("&quot;", "\"")
+            .replace("&amp;", "&");
+        let tag = &format!(" {}", tag);
+        let num = |n: &str| attr(tag, n).unwrap().parse::<f64>().unwrap();
+        let (x, y, size) = (num("x"), num("y"), num("font-size"));
+        let w = opm_graph::draw::tw(&s, size);
+        let x0 = match attr(tag, "text-anchor").as_deref() {
+            Some("middle") => x - w / 2.0,
+            Some("end") => x - w,
+            _ => x,
+        };
+        // a little inside the estimate: the estimate is generous
+        out.push((
+            s,
+            (x0 + 1.0, y - size * 0.45, x0 + w - 1.0, y + size * 0.45),
+        ));
+    }
+    out
+}
+
+/// No two texts of an abbreviated diagram overlap: names, port names, notes and line labels
+/// (decision 0019), for the examples and every sample conf and System snapshot.
+#[test]
+fn texts_do_not_overlap() {
+    if !has_dot() {
+        eprintln!("Graphviz `dot` not found: nothing is drawn");
+        return;
+    }
+    let mut files = vec![];
+    for dir in ["examples/opl", "tests/conf", "tests/system"] {
+        let mut stack = vec![repo().join(dir)];
+        while let Some(d) = stack.pop() {
+            for e in std::fs::read_dir(d).unwrap() {
+                let p = e.unwrap().path();
+                if p.is_dir() {
+                    stack.push(p);
+                } else if p.extension().is_some_and(|x| x == "opl") {
+                    files.push(p);
+                }
+            }
+        }
+    }
+    let mut bad = vec![];
+    for path in &files {
+        let m = opm_graph::read_model(path).unwrap();
+        for d in opm_graph::draw_svg(&m).unwrap() {
+            // a view without juiz symbols is drawn by Graphviz (decision 0014, 2)
+            if !d.svg.contains("dominant-baseline=\"middle\"") {
+                continue;
+            }
+            let t = text_boxes(&d.svg);
+            for (i, (a, r)) in t.iter().enumerate() {
+                for (b, q) in &t[i + 1..] {
+                    if r.0 < q.2 && q.0 < r.2 && r.1 < q.3 && q.1 < r.3 {
+                        bad.push(format!("{} {}: {:?} / {:?}", path.display(), d.name, a, b));
+                    }
+                }
+            }
+        }
+    }
+    assert!(bad.is_empty(), "{}", bad.join("\n"));
+}

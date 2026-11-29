@@ -39,7 +39,7 @@ juiz のモデルを人が読む図の描き方を決める。図は 1 種類で
 | 入力ポート: 楕円の左の輪郭の小さな丸。中に引数名 | V(input)か、接続の源の V(output)・topic・pose からの instrument(`juiz:arg` のあるもの) | P が出ていて、V(input)なら V も出ている |
 | 出力ポート: 楕円の右端の小さな黒い三角。横に型 | P から V(output)への result | P と V が出ている |
 
-- 入力ポートは `juiz:arg_index` の順に上から並べる。引数が増えると楕円は縦に伸び、横幅は名前で決める。
+- 入力ポートは `juiz:arg_index` の順に上から並べる。引数が増えると楕円は縦に伸び、横幅は名前と引数名で決める(引数名が名前に重ならない幅。[0019](../docs/decisions/0019-label-placement.md))。
 - 入力ポートの丸は、接続・Topic・Pose 通知の線が来ていれば黒、自分だけの V(input)なら白にする。
 - ポートの注記は、丸から細い線でぶら下げる。既定値 `juiz:default` は灰色の `= 値`、`juiz:applied`(p_apply)は茶色の `← 値 (p_apply)`。
 - 出力ポートの型は V の `juiz:datatype` の最後の部分(`juiz.Image` なら `Image`)。
@@ -118,10 +118,10 @@ Step 6 の前に手で描いたもの。配置は Graphviz、形は SVG で描�
 
 ## 4.1 道具
 
-[crates/opm_graph](../crates/opm_graph/) がこの規則で描く。§3 の表の読み方を補ったところは [0014](../docs/decisions/0014-abbreviated-renderer.md) の 4 にある。
+[crates/opm_graph](../crates/opm_graph/) がこの規則で描く。§3 の表の読み方を補ったところは [0014](../docs/decisions/0014-abbreviated-renderer.md) の 4 にある。ラベルと注記の置き方は [0019](../docs/decisions/0019-label-placement.md)。
 
 ## 5. この文書で決めないこと
 
-- 注記とラベルを線と重ならないように置く規則(Step 6)。
+- 線の経路。線は端の向きに沿った曲線で、ほかの記号の上を通ることがある。ラベルと注記の置き方は [0019](../docs/decisions/0019-label-placement.md) で決めた。
 - System をまたぐ Transform(juiz の transformations.md §19)。メタモデルにまだ持たない。
 - `suppressed_links` と Appearance を OPL に書く方法。今は書かない(図の層は OPL に書かない、opl.md §1)。
