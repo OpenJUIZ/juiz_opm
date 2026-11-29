@@ -1,0 +1,12 @@
+Model "decrement_process".
+
+"decrement0" is a process [role: process, id: core://core/process/decrement0::decrement_process_hs, name: decrement0, type: decrement_process_hs, use_memo: false].
+"decrement0" yields "decrement0 out".
+"decrement0" requires "decrement0 arg1" [arg: arg1, arg_index: 0].
+
+"decrement0 arg1" is an object [role: value, value_kind: input, default: 1].
+
+"decrement0 out" is an object [role: value, value_kind: output].
+
+"decrement_process" is an object [role: system, name: decrement_process].
+"decrement_process" exhibits "decrement0".

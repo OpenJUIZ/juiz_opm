@@ -91,7 +91,8 @@ J10([metamodel.md](metamodel.md) §9.6)は、Composite の型の一覧が要る�
 
 ## 6. テスト
 
-- `tests/system/<リポジトリ>/<名前>.json` は `tests/conf/<リポジトリ>/<名前>.conf` を動かして取ったスナップショット。juiz_examples_rust の 12 本と juiz_examples_python の 4 本がある(cpp・haskell はプラグインのビルドが要るので後に回す)。transformations_robot は transformations_map の System(port 8000)と並べて動かして取った。
+- `tests/system/<リポジトリ>/<名前>.json` は `tests/conf/<リポジトリ>/<名前>.conf` を動かして取ったスナップショット。juiz_examples_rust の 12 本、juiz_examples_python の 4 本、juiz_examples_cpp と juiz_examples_haskell の 10 本ずつがある。transformations_robot は transformations_map の System(port 8000)と並べて動かして取った。typed_mismatch は juiz が型の不一致で起動を止めるので取れない(サンプルの意図どおり)。packages/talker_listener/app.conf はプラグインを `.juizapp` にまとめてから動かすもので、中身は talker_listener と同じなので取っていない。
+- cpp と haskell のスナップショットは juiz 0.5.0 で取った。cpp は `cmake --build build`、haskell は `./build.sh` でプラグインをビルドしてから動かす。typed_pose は先に `juiz idl -g python -o gen types/geometry.jidl` で Python の型を作っておく。
 - 次を確かめる(`crates/juiz_opm/tests/system_files.rs`):
   1. スナップショットのモデルはコアの規則と J1〜J13(J10 を含む)を破らず、その OPL は隣の `.opl` と同じ(`JUIZ_OPM_BLESS=1` で書き直す)。OPL と XML から書く conf は同じ。
   2. スナップショットから書く conf は、元の conf から §3.2 を除いたものと同じ。

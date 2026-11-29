@@ -1,0 +1,262 @@
+{
+  "format": "juiz_opm/system/0",
+  "system": {
+    "broker_name": "core",
+    "broker_type_name": "core",
+    "class_name": "broker_proxy",
+    "core_store": {
+      "broker_factories": {
+        "http": {
+          "broker_name": "core",
+          "broker_type_name": "core",
+          "class_name": "broker_factory",
+          "identifier": "core://core/broker_factory/http::http",
+          "name": "http",
+          "type_name": "http"
+        },
+        "local": {
+          "broker_name": "core",
+          "broker_type_name": "core",
+          "class_name": "broker_factory",
+          "identifier": "core://core/broker_factory/local::local",
+          "name": "local",
+          "type_name": "local"
+        }
+      },
+      "broker_proxies": [],
+      "brokers": [
+        {
+          "broker_name": "core",
+          "broker_type_name": "core",
+          "description": {
+            "text": ""
+          },
+          "name": "127.0.0.1:8000",
+          "type_name": "http"
+        },
+        {
+          "broker_name": "core",
+          "broker_type_name": "core",
+          "description": {
+            "text": ""
+          },
+          "name": "local",
+          "type_name": "local"
+        }
+      ],
+      "container_factories": [],
+      "container_process_factories": [],
+      "container_processes": [],
+      "containers": [],
+      "ec_factories": {
+        "main_loop_ec": {
+          "broker_name": "core",
+          "broker_type_name": "core",
+          "class_name": "execution_context_factory",
+          "identifier": "core://core/execution_context_factory/main_loop_ec::main_loop_ec",
+          "name": "main_loop_ec",
+          "type_name": "main_loop_ec"
+        }
+      },
+      "ecs": {
+        "core://core/execution_context/ec0::main_loop_ec": {
+          "auto_start": true,
+          "broker_name": "core",
+          "broker_type_name": "core",
+          "class_name": "execution_context",
+          "identifier": "core://core/execution_context/ec0::main_loop_ec",
+          "name": "ec0",
+          "namespace": "",
+          "rate": 1.0,
+          "state": "STARTED",
+          "targets": [
+            {
+              "broker_name": "core",
+              "broker_type_name": "core",
+              "class_name": "process",
+              "container_name": null,
+              "name": "talker0",
+              "namespace": "",
+              "type_name": "talker_hs"
+            }
+          ],
+          "type_name": "main_loop_ec"
+        }
+      },
+      "process_factories": [
+        {
+          "broker_name": "core",
+          "broker_type_name": "core",
+          "class_name": "process_factory",
+          "given_process_factory": {
+            "arguments": [
+              {
+                "default": "Hello, Juiz!",
+                "description": {
+                  "text": "message to be output"
+                },
+                "name": "message",
+                "type_name": "String"
+              }
+            ],
+            "broker_name": "core",
+            "broker_type_name": "core",
+            "class_name": "process_factory",
+            "identifier": "core://core/process_factory/talker_hs::talker_hs",
+            "language": "haskell",
+            "name": "talker_hs",
+            "type_name": "talker_hs"
+          },
+          "identifier": "core://core/process_factory/talker_hs::talker_hs",
+          "language": "haskell",
+          "name": "talker_hs",
+          "plugin": {
+            "language": "haskell",
+            "path": "./build/plugins/libtalker_hs.so"
+          },
+          "type_name": "talker_hs"
+        },
+        {
+          "broker_name": "core",
+          "broker_type_name": "core",
+          "class_name": "process_factory",
+          "given_process_factory": {
+            "arguments": [
+              {
+                "default": "Hello, Juiz!",
+                "description": {
+                  "text": "message to be printed"
+                },
+                "name": "arg1",
+                "type_name": "String"
+              }
+            ],
+            "broker_name": "core",
+            "broker_type_name": "core",
+            "class_name": "process_factory",
+            "identifier": "core://core/process_factory/listener_hs::listener_hs",
+            "language": "haskell",
+            "name": "listener_hs",
+            "type_name": "listener_hs"
+          },
+          "identifier": "core://core/process_factory/listener_hs::listener_hs",
+          "language": "haskell",
+          "name": "listener_hs",
+          "plugin": {
+            "language": "haskell",
+            "path": "./build/plugins/liblistener_hs.so"
+          },
+          "type_name": "listener_hs"
+        }
+      ],
+      "processes": [
+        {
+          "arguments": [
+            {
+              "default": "Hello, Juiz!",
+              "description": {
+                "text": "message to be output"
+              },
+              "name": "message",
+              "type_name": "String"
+            }
+          ],
+          "broker_name": "core",
+          "broker_type_name": "core",
+          "class_name": "process",
+          "container_name": null,
+          "container_type": null,
+          "description": {
+            "text": "Outputs a message."
+          },
+          "factory": "process_factory",
+          "identifier": "core://core/process/talker0::talker_hs",
+          "language": "haskell",
+          "name": "talker0",
+          "namespace": "",
+          "outputs": null,
+          "publishes": [],
+          "subscribes": {},
+          "type_name": "talker_hs",
+          "use_memo": false
+        },
+        {
+          "arguments": [
+            {
+              "default": "Hello, Juiz!",
+              "description": {
+                "text": "message to be printed"
+              },
+              "name": "arg1",
+              "type_name": "String",
+              "value": "Hello, Juiz!"
+            }
+          ],
+          "broker_name": "core",
+          "broker_type_name": "core",
+          "class_name": "process",
+          "container_name": null,
+          "container_type": null,
+          "description": {
+            "text": "Prints the received message."
+          },
+          "factory": "process_factory",
+          "identifier": "core://core/process/listener0::listener_hs",
+          "language": "haskell",
+          "name": "listener0",
+          "namespace": "",
+          "outputs": null,
+          "publishes": [],
+          "subscribes": {},
+          "type_name": "listener_hs",
+          "use_memo": false
+        }
+      ],
+      "topics": []
+    },
+    "identifier": "core://core/broker_proxy/core::core",
+    "mastersystem": [],
+    "name": "core",
+    "subsystems": [],
+    "system_store": {
+      "broker_factories": [
+        "http",
+        "local"
+      ],
+      "broker_proxies": [],
+      "brokers": [
+        "http",
+        "local"
+      ],
+      "uuid": "c04c17cf-5661-4eba-9903-bd4acaefcfb4"
+    },
+    "type_name": "core"
+  },
+  "connections": [
+    {
+      "arg_name": "arg1",
+      "connection_type": "Push",
+      "destination_process_id": {
+        "broker_name": "core",
+        "broker_type_name": "core",
+        "class_name": "process",
+        "container_name": null,
+        "name": "listener0",
+        "namespace": "",
+        "type_name": "listener_hs"
+      },
+      "source_process_id": {
+        "broker_name": "core",
+        "broker_type_name": "core",
+        "class_name": "process",
+        "container_name": null,
+        "name": "talker0",
+        "namespace": "",
+        "type_name": "talker_hs"
+      }
+    }
+  ],
+  "composites": [],
+  "transforms": [],
+  "pose_listeners": []
+}

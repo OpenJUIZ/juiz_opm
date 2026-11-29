@@ -1,0 +1,152 @@
+{
+  "format": "juiz_opm/system/0",
+  "system": {
+    "broker_name": "core",
+    "broker_type_name": "core",
+    "class_name": "broker_proxy",
+    "core_store": {
+      "broker_factories": {
+        "http": {
+          "broker_name": "core",
+          "broker_type_name": "core",
+          "class_name": "broker_factory",
+          "identifier": "core://core/broker_factory/http::http",
+          "name": "http",
+          "type_name": "http"
+        },
+        "local": {
+          "broker_name": "core",
+          "broker_type_name": "core",
+          "class_name": "broker_factory",
+          "identifier": "core://core/broker_factory/local::local",
+          "name": "local",
+          "type_name": "local"
+        }
+      },
+      "broker_proxies": [],
+      "brokers": [
+        {
+          "broker_name": "core",
+          "broker_type_name": "core",
+          "description": {
+            "text": ""
+          },
+          "name": "local",
+          "type_name": "local"
+        },
+        {
+          "broker_name": "core",
+          "broker_type_name": "core",
+          "description": {
+            "text": ""
+          },
+          "name": "127.0.0.1:8000",
+          "type_name": "http"
+        }
+      ],
+      "container_factories": [],
+      "container_process_factories": [],
+      "container_processes": [],
+      "containers": [],
+      "ec_factories": {
+        "main_loop_ec": {
+          "broker_name": "core",
+          "broker_type_name": "core",
+          "class_name": "execution_context_factory",
+          "identifier": "core://core/execution_context_factory/main_loop_ec::main_loop_ec",
+          "name": "main_loop_ec",
+          "type_name": "main_loop_ec"
+        }
+      },
+      "ecs": {},
+      "process_factories": [
+        {
+          "broker_name": "core",
+          "broker_type_name": "core",
+          "class_name": "process_factory",
+          "given_process_factory": {
+            "arguments": [
+              {
+                "default": 1,
+                "description": {
+                  "text": "value to be incremented"
+                },
+                "name": "arg1",
+                "type_name": "Int"
+              }
+            ],
+            "broker_name": "core",
+            "broker_type_name": "core",
+            "class_name": "process_factory",
+            "identifier": "core://core/process_factory/increment_process_cpp::increment_process_cpp",
+            "language": "c++",
+            "name": "increment_process_cpp",
+            "type_name": "increment_process_cpp"
+          },
+          "identifier": "core://core/process_factory/increment_process_cpp::increment_process_cpp",
+          "language": "c++",
+          "name": "increment_process_cpp",
+          "plugin": {
+            "language": "c++",
+            "path": "./build/plugins/libincrement_process_cpp.so"
+          },
+          "type_name": "increment_process_cpp"
+        }
+      ],
+      "processes": [
+        {
+          "arguments": [
+            {
+              "default": 1,
+              "description": {
+                "text": "value to be incremented"
+              },
+              "name": "arg1",
+              "type_name": "Int"
+            }
+          ],
+          "broker_name": "core",
+          "broker_type_name": "core",
+          "class_name": "process",
+          "container_name": null,
+          "container_type": null,
+          "description": {
+            "text": "Adds 1 to arg1."
+          },
+          "factory": "process_factory",
+          "identifier": "core://core/process/increment0::increment_process_cpp",
+          "language": "c++",
+          "name": "increment0",
+          "namespace": "",
+          "outputs": null,
+          "publishes": [],
+          "subscribes": {},
+          "type_name": "increment_process_cpp",
+          "use_memo": true
+        }
+      ],
+      "topics": []
+    },
+    "identifier": "core://core/broker_proxy/core::core",
+    "mastersystem": [],
+    "name": "core",
+    "subsystems": [],
+    "system_store": {
+      "broker_factories": [
+        "http",
+        "local"
+      ],
+      "broker_proxies": [],
+      "brokers": [
+        "local",
+        "http"
+      ],
+      "uuid": "23a1edf7-67fe-47d6-bda9-a8c444e50631"
+    },
+    "type_name": "core"
+  },
+  "connections": [],
+  "composites": [],
+  "transforms": [],
+  "pose_listeners": []
+}
