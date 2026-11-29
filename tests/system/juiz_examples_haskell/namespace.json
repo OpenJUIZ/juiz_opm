@@ -1,0 +1,479 @@
+{
+  "format": "juiz_opm/system/0",
+  "system": {
+    "broker_name": "core",
+    "broker_type_name": "core",
+    "class_name": "broker_proxy",
+    "core_store": {
+      "broker_factories": {
+        "http": {
+          "broker_name": "core",
+          "broker_type_name": "core",
+          "class_name": "broker_factory",
+          "identifier": "core://core/broker_factory/http::http",
+          "name": "http",
+          "type_name": "http"
+        },
+        "local": {
+          "broker_name": "core",
+          "broker_type_name": "core",
+          "class_name": "broker_factory",
+          "identifier": "core://core/broker_factory/local::local",
+          "name": "local",
+          "type_name": "local"
+        }
+      },
+      "broker_proxies": [],
+      "brokers": [
+        {
+          "broker_name": "core",
+          "broker_type_name": "core",
+          "description": {
+            "text": ""
+          },
+          "name": "127.0.0.1:8000",
+          "type_name": "http"
+        },
+        {
+          "broker_name": "core",
+          "broker_type_name": "core",
+          "description": {
+            "text": ""
+          },
+          "name": "local",
+          "type_name": "local"
+        }
+      ],
+      "container_factories": [],
+      "container_process_factories": [],
+      "container_processes": [],
+      "containers": [],
+      "ec_factories": {
+        "main_loop_ec": {
+          "broker_name": "core",
+          "broker_type_name": "core",
+          "class_name": "execution_context_factory",
+          "identifier": "core://core/execution_context_factory/main_loop_ec::main_loop_ec",
+          "name": "main_loop_ec",
+          "type_name": "main_loop_ec"
+        }
+      },
+      "ecs": {
+        "core://core/execution_context/ec0::main_loop_ec": {
+          "auto_start": true,
+          "broker_name": "core",
+          "broker_type_name": "core",
+          "class_name": "execution_context",
+          "identifier": "core://core/execution_context/ec0::main_loop_ec",
+          "name": "ec0",
+          "namespace": "",
+          "rate": 1.0,
+          "state": "STARTED",
+          "targets": [
+            {
+              "broker_name": "core",
+              "broker_type_name": "core",
+              "class_name": "process",
+              "container_name": null,
+              "name": "talker0",
+              "namespace": "robot1",
+              "type_name": "talker_hs"
+            },
+            {
+              "broker_name": "core",
+              "broker_type_name": "core",
+              "class_name": "process",
+              "container_name": null,
+              "name": "talker0",
+              "namespace": "robot2",
+              "type_name": "talker_hs"
+            }
+          ],
+          "type_name": "main_loop_ec"
+        }
+      },
+      "process_factories": [
+        {
+          "broker_name": "core",
+          "broker_type_name": "core",
+          "class_name": "process_factory",
+          "given_process_factory": {
+            "arguments": [
+              {
+                "default": "Hello, Juiz!",
+                "description": {
+                  "text": "message to be output"
+                },
+                "name": "message",
+                "type_name": "String"
+              }
+            ],
+            "broker_name": "core",
+            "broker_type_name": "core",
+            "class_name": "process_factory",
+            "identifier": "core://core/process_factory/talker_hs::talker_hs",
+            "language": "haskell",
+            "name": "talker_hs",
+            "type_name": "talker_hs"
+          },
+          "identifier": "core://core/process_factory/talker_hs::talker_hs",
+          "language": "haskell",
+          "name": "talker_hs",
+          "plugin": {
+            "language": "haskell",
+            "path": "./build/plugins/libtalker_hs.so"
+          },
+          "type_name": "talker_hs"
+        },
+        {
+          "broker_name": "core",
+          "broker_type_name": "core",
+          "class_name": "process_factory",
+          "given_process_factory": {
+            "arguments": [
+              {
+                "default": "Hello, Juiz!",
+                "description": {
+                  "text": "message to be printed"
+                },
+                "name": "arg1",
+                "type_name": "String"
+              }
+            ],
+            "broker_name": "core",
+            "broker_type_name": "core",
+            "class_name": "process_factory",
+            "identifier": "core://core/process_factory/listener_hs::listener_hs",
+            "language": "haskell",
+            "name": "listener_hs",
+            "type_name": "listener_hs"
+          },
+          "identifier": "core://core/process_factory/listener_hs::listener_hs",
+          "language": "haskell",
+          "name": "listener_hs",
+          "plugin": {
+            "language": "haskell",
+            "path": "./build/plugins/liblistener_hs.so"
+          },
+          "type_name": "listener_hs"
+        }
+      ],
+      "processes": [
+        {
+          "arguments": [
+            {
+              "default": "Hello, Juiz!",
+              "description": {
+                "text": "message to be output"
+              },
+              "name": "message",
+              "type_name": "String",
+              "value": "Hello from robot1"
+            }
+          ],
+          "broker_name": "core",
+          "broker_type_name": "core",
+          "class_name": "process",
+          "container_name": null,
+          "container_type": null,
+          "description": {
+            "text": "Outputs a message."
+          },
+          "factory": "process_factory",
+          "identifier": "core://core/process/robot1/talker0::talker_hs",
+          "language": "haskell",
+          "name": "talker0",
+          "namespace": "robot1",
+          "outputs": null,
+          "publishes": [
+            {
+              "name": "robot1/chatter"
+            }
+          ],
+          "subscribes": {},
+          "type_name": "talker_hs",
+          "use_memo": false
+        },
+        {
+          "arguments": [
+            {
+              "default": "Hello, Juiz!",
+              "description": {
+                "text": "message to be printed"
+              },
+              "name": "arg1",
+              "type_name": "String",
+              "value": "Hello from robot1"
+            }
+          ],
+          "broker_name": "core",
+          "broker_type_name": "core",
+          "class_name": "process",
+          "container_name": null,
+          "container_type": null,
+          "description": {
+            "text": "Prints the received message."
+          },
+          "factory": "process_factory",
+          "identifier": "core://core/process/robot1/listener0::listener_hs",
+          "language": "haskell",
+          "name": "listener0",
+          "namespace": "robot1",
+          "outputs": null,
+          "publishes": [],
+          "subscribes": {
+            "arg1": {
+              "name": "robot1/chatter"
+            }
+          },
+          "type_name": "listener_hs",
+          "use_memo": false
+        },
+        {
+          "arguments": [
+            {
+              "default": "Hello, Juiz!",
+              "description": {
+                "text": "message to be output"
+              },
+              "name": "message",
+              "type_name": "String",
+              "value": "Hello from robot2"
+            }
+          ],
+          "broker_name": "core",
+          "broker_type_name": "core",
+          "class_name": "process",
+          "container_name": null,
+          "container_type": null,
+          "description": {
+            "text": "Outputs a message."
+          },
+          "factory": "process_factory",
+          "identifier": "core://core/process/robot2/talker0::talker_hs",
+          "language": "haskell",
+          "name": "talker0",
+          "namespace": "robot2",
+          "outputs": null,
+          "publishes": [
+            {
+              "name": "robot2/chatter"
+            }
+          ],
+          "subscribes": {},
+          "type_name": "talker_hs",
+          "use_memo": false
+        },
+        {
+          "arguments": [
+            {
+              "default": "Hello, Juiz!",
+              "description": {
+                "text": "message to be printed"
+              },
+              "name": "arg1",
+              "type_name": "String",
+              "value": "Hello from robot2"
+            }
+          ],
+          "broker_name": "core",
+          "broker_type_name": "core",
+          "class_name": "process",
+          "container_name": null,
+          "container_type": null,
+          "description": {
+            "text": "Prints the received message."
+          },
+          "factory": "process_factory",
+          "identifier": "core://core/process/robot2/listener0::listener_hs",
+          "language": "haskell",
+          "name": "listener0",
+          "namespace": "robot2",
+          "outputs": null,
+          "publishes": [],
+          "subscribes": {
+            "arg1": {
+              "name": "robot2/chatter"
+            }
+          },
+          "type_name": "listener_hs",
+          "use_memo": false
+        }
+      ],
+      "topics": [
+        {
+          "arguments": [
+            {
+              "default": {},
+              "description": {
+                "text": ""
+              },
+              "name": "input",
+              "type_name": "Object",
+              "value": "Hello from robot1"
+            }
+          ],
+          "broker_name": "core",
+          "broker_type_name": "core",
+          "class_name": "process",
+          "container_name": null,
+          "container_type": null,
+          "description": {
+            "text": ""
+          },
+          "factory": "process_factory",
+          "identifier": "core://core/process/robot1/chatter::topic",
+          "language": "rust",
+          "name": "chatter",
+          "namespace": "robot1",
+          "outputs": null,
+          "publishes": [],
+          "subscribes": {},
+          "type_name": "topic",
+          "use_memo": false
+        },
+        {
+          "arguments": [
+            {
+              "default": {},
+              "description": {
+                "text": ""
+              },
+              "name": "input",
+              "type_name": "Object",
+              "value": "Hello from robot2"
+            }
+          ],
+          "broker_name": "core",
+          "broker_type_name": "core",
+          "class_name": "process",
+          "container_name": null,
+          "container_type": null,
+          "description": {
+            "text": ""
+          },
+          "factory": "process_factory",
+          "identifier": "core://core/process/robot2/chatter::topic",
+          "language": "rust",
+          "name": "chatter",
+          "namespace": "robot2",
+          "outputs": null,
+          "publishes": [],
+          "subscribes": {},
+          "type_name": "topic",
+          "use_memo": false
+        }
+      ]
+    },
+    "identifier": "core://core/broker_proxy/core::core",
+    "mastersystem": [],
+    "name": "core",
+    "subsystems": [],
+    "system_store": {
+      "broker_factories": [
+        "local",
+        "http"
+      ],
+      "broker_proxies": [],
+      "brokers": [
+        "http",
+        "local"
+      ],
+      "uuid": "b8a4f147-92cd-47fe-bf7f-6890987ada74"
+    },
+    "type_name": "core"
+  },
+  "connections": [
+    {
+      "arg_name": "input",
+      "connection_type": "Push",
+      "destination_process_id": {
+        "broker_name": "core",
+        "broker_type_name": "core",
+        "class_name": "process",
+        "container_name": null,
+        "name": "chatter",
+        "namespace": "robot1",
+        "type_name": "topic"
+      },
+      "source_process_id": {
+        "broker_name": "core",
+        "broker_type_name": "core",
+        "class_name": "process",
+        "container_name": null,
+        "name": "talker0",
+        "namespace": "robot1",
+        "type_name": "talker_hs"
+      }
+    },
+    {
+      "arg_name": "input",
+      "connection_type": "Push",
+      "destination_process_id": {
+        "broker_name": "core",
+        "broker_type_name": "core",
+        "class_name": "process",
+        "container_name": null,
+        "name": "chatter",
+        "namespace": "robot2",
+        "type_name": "topic"
+      },
+      "source_process_id": {
+        "broker_name": "core",
+        "broker_type_name": "core",
+        "class_name": "process",
+        "container_name": null,
+        "name": "talker0",
+        "namespace": "robot2",
+        "type_name": "talker_hs"
+      }
+    },
+    {
+      "arg_name": "arg1",
+      "connection_type": "Push",
+      "destination_process_id": {
+        "broker_name": "core",
+        "broker_type_name": "core",
+        "class_name": "process",
+        "container_name": null,
+        "name": "listener0",
+        "namespace": "robot1",
+        "type_name": "listener_hs"
+      },
+      "source_process_id": {
+        "broker_name": "core",
+        "broker_type_name": "core",
+        "class_name": "process",
+        "container_name": null,
+        "name": "chatter",
+        "namespace": "robot1",
+        "type_name": "topic"
+      }
+    },
+    {
+      "arg_name": "arg1",
+      "connection_type": "Push",
+      "destination_process_id": {
+        "broker_name": "core",
+        "broker_type_name": "core",
+        "class_name": "process",
+        "container_name": null,
+        "name": "listener0",
+        "namespace": "robot2",
+        "type_name": "listener_hs"
+      },
+      "source_process_id": {
+        "broker_name": "core",
+        "broker_type_name": "core",
+        "class_name": "process",
+        "container_name": null,
+        "name": "chatter",
+        "namespace": "robot2",
+        "type_name": "topic"
+      }
+    }
+  ],
+  "composites": [],
+  "transforms": [],
+  "pose_listeners": []
+}

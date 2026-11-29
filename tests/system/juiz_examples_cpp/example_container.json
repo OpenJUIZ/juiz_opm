@@ -1,0 +1,293 @@
+{
+  "format": "juiz_opm/system/0",
+  "system": {
+    "broker_name": "core",
+    "broker_type_name": "core",
+    "class_name": "broker_proxy",
+    "core_store": {
+      "broker_factories": {
+        "http": {
+          "broker_name": "core",
+          "broker_type_name": "core",
+          "class_name": "broker_factory",
+          "identifier": "core://core/broker_factory/http::http",
+          "name": "http",
+          "type_name": "http"
+        },
+        "local": {
+          "broker_name": "core",
+          "broker_type_name": "core",
+          "class_name": "broker_factory",
+          "identifier": "core://core/broker_factory/local::local",
+          "name": "local",
+          "type_name": "local"
+        }
+      },
+      "broker_proxies": [],
+      "brokers": [
+        {
+          "broker_name": "core",
+          "broker_type_name": "core",
+          "description": {
+            "text": ""
+          },
+          "name": "local",
+          "type_name": "local"
+        },
+        {
+          "broker_name": "core",
+          "broker_type_name": "core",
+          "description": {
+            "text": ""
+          },
+          "name": "127.0.0.1:8000",
+          "type_name": "http"
+        }
+      ],
+      "container_factories": [
+        {
+          "__class__": "ContainerFactoryWrapper",
+          "broker_name": "core",
+          "broker_type_name": "core",
+          "class_name": "container_factory",
+          "container_factory": {
+            "arguments": [],
+            "broker_name": "core",
+            "broker_type_name": "core",
+            "class_name": "container_factory",
+            "identifier": "core://core/container_factory/example_container_cpp::example_container_cpp",
+            "language": "c++",
+            "model": null,
+            "name": "example_container_cpp",
+            "type_name": "example_container_cpp"
+          },
+          "identifier": "core://core/container_factory/example_container_cpp::example_container_cpp",
+          "language": "c++",
+          "name": "example_container_cpp",
+          "plugin": {
+            "language": "c++",
+            "path": "./build/plugins/libexample_container_cpp.so"
+          },
+          "type_name": "example_container_cpp"
+        }
+      ],
+      "container_process_factories": [
+        {
+          "broker_name": "core",
+          "broker_type_name": "core",
+          "class_name": "container_process_factory",
+          "container_process_factory": {
+            "arguments": [],
+            "broker_name": "core",
+            "broker_type_name": "core",
+            "class_name": "container_process_factory",
+            "identifier": "core://core/container_process_factory/example_container_cpp_get::example_container_cpp_get",
+            "language": "c++",
+            "name": "example_container_cpp_get",
+            "type_name": "example_container_cpp_get"
+          },
+          "identifier": "core://core/container_process_factory/example_container_cpp_get::example_container_cpp_get",
+          "language": "c++",
+          "name": "example_container_cpp_get",
+          "plugin": {
+            "language": "c++",
+            "path": "./build/plugins/libexample_container_cpp_get.so"
+          },
+          "type_name": "example_container_cpp_get"
+        },
+        {
+          "broker_name": "core",
+          "broker_type_name": "core",
+          "class_name": "container_process_factory",
+          "container_process_factory": {
+            "arguments": [
+              {
+                "default": 1,
+                "description": {
+                  "text": "value to be added"
+                },
+                "name": "arg1",
+                "type_name": "Int"
+              }
+            ],
+            "broker_name": "core",
+            "broker_type_name": "core",
+            "class_name": "container_process_factory",
+            "identifier": "core://core/container_process_factory/example_container_cpp_increment::example_container_cpp_increment",
+            "language": "c++",
+            "name": "example_container_cpp_increment",
+            "type_name": "example_container_cpp_increment"
+          },
+          "identifier": "core://core/container_process_factory/example_container_cpp_increment::example_container_cpp_increment",
+          "language": "c++",
+          "name": "example_container_cpp_increment",
+          "plugin": {
+            "language": "c++",
+            "path": "./build/plugins/libexample_container_cpp_increment.so"
+          },
+          "type_name": "example_container_cpp_increment"
+        }
+      ],
+      "container_processes": [
+        {
+          "arguments": [],
+          "broker_name": "core",
+          "broker_type_name": "core",
+          "class_name": "container_process",
+          "container_name": "container0",
+          "container_type": null,
+          "description": {
+            "text": "Returns the value of the container."
+          },
+          "factory": "process_factory",
+          "identifier": "core://core/container_process/get0::example_container_cpp_get:container0",
+          "language": "c++",
+          "name": "get0",
+          "namespace": "",
+          "outputs": null,
+          "publishes": [],
+          "subscribes": {},
+          "type_name": "example_container_cpp_get",
+          "use_memo": false
+        },
+        {
+          "arguments": [
+            {
+              "default": 1,
+              "description": {
+                "text": "value to be added"
+              },
+              "name": "arg1",
+              "type_name": "Int"
+            }
+          ],
+          "broker_name": "core",
+          "broker_type_name": "core",
+          "class_name": "container_process",
+          "container_name": "container0",
+          "container_type": null,
+          "description": {
+            "text": "Adds arg1 to the value of the container."
+          },
+          "factory": "process_factory",
+          "identifier": "core://core/container_process/increment0::example_container_cpp_increment:container0",
+          "language": "c++",
+          "name": "increment0",
+          "namespace": "",
+          "outputs": null,
+          "publishes": [],
+          "subscribes": {},
+          "type_name": "example_container_cpp_increment",
+          "use_memo": false
+        }
+      ],
+      "containers": [
+        {
+          "args": null,
+          "arguments": [],
+          "class_name": "container",
+          "description": {
+            "text": "Holds an integer value."
+          },
+          "factory": "container_factory",
+          "identifier": "core://core/container/container0::example_container_cpp",
+          "language": "c++",
+          "model": null,
+          "name": "container0",
+          "namespace": "",
+          "parent_name": null,
+          "parent_type_name": null,
+          "processes": [
+            {
+              "arguments": [],
+              "broker_name": "core",
+              "broker_type_name": "core",
+              "class_name": "container_process",
+              "container_name": "container0",
+              "container_type": null,
+              "description": {
+                "text": "Returns the value of the container."
+              },
+              "factory": "process_factory",
+              "identifier": "core://core/container_process/get0::example_container_cpp_get:container0",
+              "language": "c++",
+              "name": "get0",
+              "namespace": "",
+              "outputs": null,
+              "publishes": [],
+              "subscribes": {},
+              "type_name": "example_container_cpp_get",
+              "use_memo": false
+            },
+            {
+              "arguments": [
+                {
+                  "default": 1,
+                  "description": {
+                    "text": "value to be added"
+                  },
+                  "name": "arg1",
+                  "type_name": "Int"
+                }
+              ],
+              "broker_name": "core",
+              "broker_type_name": "core",
+              "class_name": "container_process",
+              "container_name": "container0",
+              "container_type": null,
+              "description": {
+                "text": "Adds arg1 to the value of the container."
+              },
+              "factory": "process_factory",
+              "identifier": "core://core/container_process/increment0::example_container_cpp_increment:container0",
+              "language": "c++",
+              "name": "increment0",
+              "namespace": "",
+              "outputs": null,
+              "publishes": [],
+              "subscribes": {},
+              "type_name": "example_container_cpp_increment",
+              "use_memo": false
+            }
+          ],
+          "type_name": "example_container_cpp"
+        }
+      ],
+      "ec_factories": {
+        "main_loop_ec": {
+          "broker_name": "core",
+          "broker_type_name": "core",
+          "class_name": "execution_context_factory",
+          "identifier": "core://core/execution_context_factory/main_loop_ec::main_loop_ec",
+          "name": "main_loop_ec",
+          "type_name": "main_loop_ec"
+        }
+      },
+      "ecs": {},
+      "process_factories": [],
+      "processes": [],
+      "topics": []
+    },
+    "identifier": "core://core/broker_proxy/core::core",
+    "mastersystem": [],
+    "name": "core",
+    "subsystems": [],
+    "system_store": {
+      "broker_factories": [
+        "local",
+        "http"
+      ],
+      "broker_proxies": [],
+      "brokers": [
+        "local",
+        "http"
+      ],
+      "uuid": "72f919a5-39c3-4372-90bb-1b8a10f834de"
+    },
+    "type_name": "core"
+  },
+  "connections": [],
+  "composites": [],
+  "transforms": [],
+  "pose_listeners": []
+}

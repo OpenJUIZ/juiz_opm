@@ -1,0 +1,860 @@
+{
+  "format": "juiz_opm/system/0",
+  "system": {
+    "broker_name": "core",
+    "broker_type_name": "core",
+    "class_name": "broker_proxy",
+    "core_store": {
+      "broker_factories": {
+        "http": {
+          "broker_name": "core",
+          "broker_type_name": "core",
+          "class_name": "broker_factory",
+          "identifier": "core://core/broker_factory/http::http",
+          "name": "http",
+          "type_name": "http"
+        },
+        "local": {
+          "broker_name": "core",
+          "broker_type_name": "core",
+          "class_name": "broker_factory",
+          "identifier": "core://core/broker_factory/local::local",
+          "name": "local",
+          "type_name": "local"
+        }
+      },
+      "broker_proxies": [
+        "core://core/broker_proxy/127.0.0.1:8000::http"
+      ],
+      "brokers": [
+        {
+          "broker_name": "core",
+          "broker_type_name": "core",
+          "description": {
+            "text": ""
+          },
+          "name": "local",
+          "type_name": "local"
+        },
+        {
+          "broker_name": "core",
+          "broker_type_name": "core",
+          "description": {
+            "text": ""
+          },
+          "name": "127.0.0.1:8001",
+          "type_name": "http"
+        }
+      ],
+      "container_factories": [
+        {
+          "__class__": "ContainerFactoryWrapper",
+          "broker_name": "core",
+          "broker_type_name": "core",
+          "class_name": "container_factory",
+          "container_factory": {
+            "arguments": [],
+            "broker_name": "core",
+            "broker_type_name": "core",
+            "class_name": "container_factory",
+            "identifier": "core://core/container_factory/mobile_base_hs::mobile_base_hs",
+            "language": "haskell",
+            "model": null,
+            "name": "mobile_base_hs",
+            "type_name": "mobile_base_hs"
+          },
+          "identifier": "core://core/container_factory/mobile_base_hs::mobile_base_hs",
+          "language": "haskell",
+          "name": "mobile_base_hs",
+          "plugin": {
+            "language": "haskell",
+            "path": "./build/plugins/libmobile_robot_hs.so"
+          },
+          "type_name": "mobile_base_hs"
+        },
+        {
+          "__class__": "ContainerFactoryWrapper",
+          "broker_name": "core",
+          "broker_type_name": "core",
+          "class_name": "container_factory",
+          "container_factory": {
+            "arguments": [],
+            "broker_name": "core",
+            "broker_type_name": "core",
+            "class_name": "container_factory",
+            "identifier": "core://core/container_factory/camera_hs::camera_hs",
+            "language": "haskell",
+            "model": null,
+            "name": "camera_hs",
+            "type_name": "camera_hs"
+          },
+          "identifier": "core://core/container_factory/camera_hs::camera_hs",
+          "language": "haskell",
+          "name": "camera_hs",
+          "plugin": {
+            "language": "haskell",
+            "path": "./build/plugins/libmobile_robot_hs.so"
+          },
+          "type_name": "camera_hs"
+        },
+        {
+          "__class__": "ContainerFactoryWrapper",
+          "broker_name": "core",
+          "broker_type_name": "core",
+          "class_name": "container_factory",
+          "container_factory": {
+            "arguments": [],
+            "broker_name": "core",
+            "broker_type_name": "core",
+            "class_name": "container_factory",
+            "identifier": "core://core/container_factory/pantilt_hs::pantilt_hs",
+            "language": "haskell",
+            "model": null,
+            "name": "pantilt_hs",
+            "type_name": "pantilt_hs"
+          },
+          "identifier": "core://core/container_factory/pantilt_hs::pantilt_hs",
+          "language": "haskell",
+          "name": "pantilt_hs",
+          "plugin": {
+            "language": "haskell",
+            "path": "./build/plugins/libmobile_robot_hs.so"
+          },
+          "type_name": "pantilt_hs"
+        }
+      ],
+      "container_process_factories": [
+        {
+          "broker_name": "core",
+          "broker_type_name": "core",
+          "class_name": "container_process_factory",
+          "container_process_factory": {
+            "arguments": [
+              {
+                "default": "map",
+                "description": {
+                  "text": "reference container"
+                },
+                "name": "reference",
+                "type_name": "String"
+              }
+            ],
+            "broker_name": "core",
+            "broker_type_name": "core",
+            "class_name": "container_process_factory",
+            "identifier": "core://core/container_process_factory/camera_hs_pose::camera_hs_pose",
+            "language": "haskell",
+            "name": "camera_hs_pose",
+            "type_name": "camera_hs_pose"
+          },
+          "identifier": "core://core/container_process_factory/camera_hs_pose::camera_hs_pose",
+          "language": "haskell",
+          "name": "camera_hs_pose",
+          "plugin": {
+            "language": "haskell",
+            "path": "./build/plugins/libmobile_robot_hs.so"
+          },
+          "type_name": "camera_hs_pose"
+        },
+        {
+          "broker_name": "core",
+          "broker_type_name": "core",
+          "class_name": "container_process_factory",
+          "container_process_factory": {
+            "arguments": [
+              {
+                "default": 0.0,
+                "description": {
+                  "text": "velocity [m/s]"
+                },
+                "name": "vx",
+                "type_name": "Float"
+              },
+              {
+                "default": 0.0,
+                "description": {
+                  "text": "angular velocity [rad/s]"
+                },
+                "name": "omega",
+                "type_name": "Float"
+              },
+              {
+                "default": 1.0,
+                "description": {
+                  "text": "time step [s]"
+                },
+                "name": "dt",
+                "type_name": "Float"
+              },
+              {
+                "default": "odom",
+                "description": {
+                  "text": "reference container"
+                },
+                "name": "reference",
+                "type_name": "String"
+              }
+            ],
+            "broker_name": "core",
+            "broker_type_name": "core",
+            "class_name": "container_process_factory",
+            "identifier": "core://core/container_process_factory/mobile_base_hs_move::mobile_base_hs_move",
+            "language": "haskell",
+            "name": "mobile_base_hs_move",
+            "type_name": "mobile_base_hs_move"
+          },
+          "identifier": "core://core/container_process_factory/mobile_base_hs_move::mobile_base_hs_move",
+          "language": "haskell",
+          "name": "mobile_base_hs_move",
+          "plugin": {
+            "language": "haskell",
+            "path": "./build/plugins/libmobile_robot_hs.so"
+          },
+          "type_name": "mobile_base_hs_move"
+        },
+        {
+          "broker_name": "core",
+          "broker_type_name": "core",
+          "class_name": "container_process_factory",
+          "container_process_factory": {
+            "arguments": [
+              {
+                "default": 0.0,
+                "description": {
+                  "text": "pan angle [rad]"
+                },
+                "name": "pan",
+                "type_name": "Float"
+              },
+              {
+                "default": "base0",
+                "description": {
+                  "text": "reference container"
+                },
+                "name": "reference",
+                "type_name": "String"
+              }
+            ],
+            "broker_name": "core",
+            "broker_type_name": "core",
+            "class_name": "container_process_factory",
+            "identifier": "core://core/container_process_factory/pantilt_hs_set_pan::pantilt_hs_set_pan",
+            "language": "haskell",
+            "name": "pantilt_hs_set_pan",
+            "type_name": "pantilt_hs_set_pan"
+          },
+          "identifier": "core://core/container_process_factory/pantilt_hs_set_pan::pantilt_hs_set_pan",
+          "language": "haskell",
+          "name": "pantilt_hs_set_pan",
+          "plugin": {
+            "language": "haskell",
+            "path": "./build/plugins/libmobile_robot_hs.so"
+          },
+          "type_name": "pantilt_hs_set_pan"
+        }
+      ],
+      "container_processes": [
+        {
+          "arguments": [
+            {
+              "default": "map",
+              "description": {
+                "text": "reference container"
+              },
+              "name": "reference",
+              "type_name": "String"
+            }
+          ],
+          "broker_name": "core",
+          "broker_type_name": "core",
+          "class_name": "container_process",
+          "container_name": "camera0",
+          "container_type": "camera_hs",
+          "description": {
+            "text": ""
+          },
+          "factory": "process_factory",
+          "identifier": "core://core/container_process/camera_pose0::camera_hs_pose:camera0",
+          "language": "haskell",
+          "name": "camera_pose0",
+          "namespace": "",
+          "outputs": null,
+          "publishes": [],
+          "readonly": true,
+          "subscribes": {},
+          "type_name": "camera_hs_pose",
+          "use_memo": false
+        },
+        {
+          "arguments": [
+            {
+              "default": 0.0,
+              "description": {
+                "text": "velocity [m/s]"
+              },
+              "name": "vx",
+              "type_name": "Float"
+            },
+            {
+              "default": 0.0,
+              "description": {
+                "text": "angular velocity [rad/s]"
+              },
+              "name": "omega",
+              "type_name": "Float"
+            },
+            {
+              "default": 1.0,
+              "description": {
+                "text": "time step [s]"
+              },
+              "name": "dt",
+              "type_name": "Float"
+            },
+            {
+              "default": "odom",
+              "description": {
+                "text": "reference container"
+              },
+              "name": "reference",
+              "type_name": "String"
+            }
+          ],
+          "broker_name": "core",
+          "broker_type_name": "core",
+          "class_name": "container_process",
+          "container_name": "base0",
+          "container_type": "mobile_base_hs",
+          "description": {
+            "text": ""
+          },
+          "factory": "process_factory",
+          "identifier": "core://core/container_process/move0::mobile_base_hs_move:base0",
+          "language": "haskell",
+          "name": "move0",
+          "namespace": "",
+          "outputs": null,
+          "publishes": [],
+          "subscribes": {},
+          "type_name": "mobile_base_hs_move",
+          "use_memo": false
+        },
+        {
+          "arguments": [
+            {
+              "default": 0.0,
+              "description": {
+                "text": "pan angle [rad]"
+              },
+              "name": "pan",
+              "type_name": "Float"
+            },
+            {
+              "default": "base0",
+              "description": {
+                "text": "reference container"
+              },
+              "name": "reference",
+              "type_name": "String"
+            }
+          ],
+          "broker_name": "core",
+          "broker_type_name": "core",
+          "class_name": "container_process",
+          "container_name": "pantilt0",
+          "container_type": "pantilt_hs",
+          "description": {
+            "text": ""
+          },
+          "factory": "process_factory",
+          "identifier": "core://core/container_process/pan0::pantilt_hs_set_pan:pantilt0",
+          "language": "haskell",
+          "name": "pan0",
+          "namespace": "",
+          "outputs": null,
+          "publishes": [],
+          "subscribes": {},
+          "type_name": "pantilt_hs_set_pan",
+          "use_memo": false
+        }
+      ],
+      "containers": [
+        {
+          "args": null,
+          "arguments": [],
+          "class_name": "container",
+          "description": {
+            "text": "Camera. Attached to the pan-tilt unit by a Transform."
+          },
+          "factory": "createCamera_factory",
+          "identifier": "core://core/container/camera0::camera_hs",
+          "language": "haskell",
+          "model": {
+            "color": "#e0e0e0",
+            "file_name": "camera.stl",
+            "format": "stl",
+            "media_type": "model/stl",
+            "origin": {
+              "rotation": {
+                "w": 1.0,
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+              },
+              "translation": {
+                "x": -0.015,
+                "y": 0.0,
+                "z": 0.0
+              }
+            },
+            "scale": 0.001,
+            "sha256": "2883af162d95f9815e98c91dccf239aabf3181677a7d532f75d2b95e62b4a1b1",
+            "size": 7084,
+            "up_axis": "z"
+          },
+          "name": "camera0",
+          "namespace": "",
+          "parent_name": null,
+          "parent_type_name": null,
+          "processes": [
+            {
+              "arguments": [
+                {
+                  "default": "map",
+                  "description": {
+                    "text": "reference container"
+                  },
+                  "name": "reference",
+                  "type_name": "String"
+                }
+              ],
+              "broker_name": "core",
+              "broker_type_name": "core",
+              "class_name": "container_process",
+              "container_name": "camera0",
+              "container_type": "camera_hs",
+              "description": {
+                "text": ""
+              },
+              "factory": "process_factory",
+              "identifier": "core://core/container_process/camera_pose0::camera_hs_pose:camera0",
+              "language": "haskell",
+              "name": "camera_pose0",
+              "namespace": "",
+              "outputs": null,
+              "publishes": [],
+              "readonly": true,
+              "subscribes": {},
+              "type_name": "camera_hs_pose",
+              "use_memo": false
+            }
+          ],
+          "type_name": "camera_hs"
+        },
+        {
+          "args": null,
+          "arguments": [],
+          "class_name": "container",
+          "description": {
+            "text": "Pan-tilt unit. Holds its pan angle."
+          },
+          "factory": "createPantilt_factory",
+          "identifier": "core://core/container/pantilt0::pantilt_hs",
+          "language": "haskell",
+          "model": {
+            "color": "#606060",
+            "file_name": "pantilt.sdf",
+            "format": "sdf",
+            "media_type": "application/xml",
+            "origin": {
+              "rotation": {
+                "w": 1.0,
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+              },
+              "translation": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+              }
+            },
+            "scale": 1.0,
+            "sha256": "c04dbfd191b15ecc711231c522856c50e8871dfe542517251c99102a541dadd2",
+            "size": 1406,
+            "up_axis": "z"
+          },
+          "name": "pantilt0",
+          "namespace": "",
+          "parent_name": null,
+          "parent_type_name": null,
+          "processes": [
+            {
+              "arguments": [
+                {
+                  "default": 0.0,
+                  "description": {
+                    "text": "pan angle [rad]"
+                  },
+                  "name": "pan",
+                  "type_name": "Float"
+                },
+                {
+                  "default": "base0",
+                  "description": {
+                    "text": "reference container"
+                  },
+                  "name": "reference",
+                  "type_name": "String"
+                }
+              ],
+              "broker_name": "core",
+              "broker_type_name": "core",
+              "class_name": "container_process",
+              "container_name": "pantilt0",
+              "container_type": "pantilt_hs",
+              "description": {
+                "text": ""
+              },
+              "factory": "process_factory",
+              "identifier": "core://core/container_process/pan0::pantilt_hs_set_pan:pantilt0",
+              "language": "haskell",
+              "name": "pan0",
+              "namespace": "",
+              "outputs": null,
+              "publishes": [],
+              "subscribes": {},
+              "type_name": "pantilt_hs_set_pan",
+              "use_memo": false
+            }
+          ],
+          "type_name": "pantilt_hs"
+        },
+        {
+          "anchor": {
+            "kind": "static"
+          },
+          "args": {},
+          "arguments": [],
+          "class_name": "container",
+          "description": {
+            "text": ""
+          },
+          "factory": "static_anchor",
+          "identifier": "core://core/container/odom::static_anchor",
+          "language": "rust",
+          "model": null,
+          "name": "odom",
+          "namespace": "",
+          "parent_name": null,
+          "parent_type_name": null,
+          "processes": [],
+          "type_name": "static_anchor"
+        },
+        {
+          "args": null,
+          "arguments": [],
+          "class_name": "container",
+          "description": {
+            "text": "Mobile base. Integrates its odometry."
+          },
+          "factory": "createMobileBase_factory",
+          "identifier": "core://core/container/base0::mobile_base_hs",
+          "language": "haskell",
+          "model": {
+            "color": "",
+            "file_name": "mobile_base.glb",
+            "format": "glb",
+            "media_type": "model/gltf-binary",
+            "origin": {
+              "rotation": {
+                "w": 1.0,
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+              },
+              "translation": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+              }
+            },
+            "scale": 1.0,
+            "sha256": "36d994c1e42417e3d1dd8a14d8ae0ac6280cdfb8253d677d3ef7a5648fee9a73",
+            "size": 24760,
+            "up_axis": "y"
+          },
+          "name": "base0",
+          "namespace": "",
+          "parent_name": null,
+          "parent_type_name": null,
+          "processes": [
+            {
+              "arguments": [
+                {
+                  "default": 0.0,
+                  "description": {
+                    "text": "velocity [m/s]"
+                  },
+                  "name": "vx",
+                  "type_name": "Float"
+                },
+                {
+                  "default": 0.0,
+                  "description": {
+                    "text": "angular velocity [rad/s]"
+                  },
+                  "name": "omega",
+                  "type_name": "Float"
+                },
+                {
+                  "default": 1.0,
+                  "description": {
+                    "text": "time step [s]"
+                  },
+                  "name": "dt",
+                  "type_name": "Float"
+                },
+                {
+                  "default": "odom",
+                  "description": {
+                    "text": "reference container"
+                  },
+                  "name": "reference",
+                  "type_name": "String"
+                }
+              ],
+              "broker_name": "core",
+              "broker_type_name": "core",
+              "class_name": "container_process",
+              "container_name": "base0",
+              "container_type": "mobile_base_hs",
+              "description": {
+                "text": ""
+              },
+              "factory": "process_factory",
+              "identifier": "core://core/container_process/move0::mobile_base_hs_move:base0",
+              "language": "haskell",
+              "name": "move0",
+              "namespace": "",
+              "outputs": null,
+              "publishes": [],
+              "subscribes": {},
+              "type_name": "mobile_base_hs_move",
+              "use_memo": false
+            }
+          ],
+          "type_name": "mobile_base_hs"
+        }
+      ],
+      "ec_factories": {
+        "main_loop_ec": {
+          "broker_name": "core",
+          "broker_type_name": "core",
+          "class_name": "execution_context_factory",
+          "identifier": "core://core/execution_context_factory/main_loop_ec::main_loop_ec",
+          "name": "main_loop_ec",
+          "type_name": "main_loop_ec"
+        }
+      },
+      "ecs": {},
+      "process_factories": [
+        {
+          "broker_name": "core",
+          "broker_type_name": "core",
+          "class_name": "process_factory",
+          "given_process_factory": {
+            "arguments": [
+              {
+                "default": {},
+                "description": {
+                  "text": "juiz_std.geometry.PoseStamped"
+                },
+                "name": "pose",
+                "type_name": "Object"
+              }
+            ],
+            "broker_name": "core",
+            "broker_type_name": "core",
+            "class_name": "process_factory",
+            "identifier": "core://core/process_factory/pose_print_hs::pose_print_hs",
+            "language": "haskell",
+            "name": "pose_print_hs",
+            "type_name": "pose_print_hs"
+          },
+          "identifier": "core://core/process_factory/pose_print_hs::pose_print_hs",
+          "language": "haskell",
+          "name": "pose_print_hs",
+          "plugin": {
+            "language": "haskell",
+            "path": "./build/plugins/libmobile_robot_hs.so"
+          },
+          "type_name": "pose_print_hs"
+        }
+      ],
+      "processes": [
+        {
+          "arguments": [
+            {
+              "default": {},
+              "description": {
+                "text": "juiz_std.geometry.PoseStamped"
+              },
+              "name": "pose",
+              "type_name": "Object"
+            }
+          ],
+          "broker_name": "core",
+          "broker_type_name": "core",
+          "class_name": "process",
+          "container_name": null,
+          "container_type": null,
+          "description": {
+            "text": "Prints the received ContainerPose."
+          },
+          "factory": "process_factory",
+          "identifier": "core://core/process/print0::pose_print_hs",
+          "language": "haskell",
+          "name": "print0",
+          "namespace": "",
+          "outputs": null,
+          "publishes": [],
+          "subscribes": {},
+          "type_name": "pose_print_hs",
+          "use_memo": false
+        }
+      ],
+      "topics": []
+    },
+    "identifier": "core://core/broker_proxy/core::core",
+    "mastersystem": [],
+    "name": "core",
+    "subsystems": [],
+    "system_store": {
+      "broker_factories": [
+        "local",
+        "http"
+      ],
+      "broker_proxies": [],
+      "brokers": [
+        "local",
+        "http"
+      ],
+      "uuid": "eb85ee51-244f-4a82-9cd9-b37618f4d099"
+    },
+    "type_name": "core"
+  },
+  "connections": [],
+  "composites": [],
+  "transforms": [
+    {
+      "destination": "core://core/container/pantilt0::pantilt_hs",
+      "identifier": "transform://core://core/container/base0::mobile_base_hs|core://core/container/pantilt0::pantilt_hs",
+      "source": "core://core/container/base0::mobile_base_hs",
+      "stamp": {
+        "nanosec": 306908216,
+        "sec": 1795964734
+      },
+      "transform": {
+        "rotation": {
+          "w": 1.0,
+          "x": 0.0,
+          "y": 0.0,
+          "z": 0.0
+        },
+        "translation": {
+          "x": 0.1,
+          "y": 0.0,
+          "z": 0.3
+        }
+      }
+    },
+    {
+      "destination": "core://core/container/base0::mobile_base_hs",
+      "identifier": "transform://core://core/container/odom::static_anchor|core://core/container/base0::mobile_base_hs",
+      "source": "core://core/container/odom::static_anchor",
+      "stamp": {
+        "nanosec": 306905970,
+        "sec": 1795964734
+      },
+      "transform": {
+        "rotation": {
+          "w": 1.0,
+          "x": 0.0,
+          "y": 0.0,
+          "z": 0.0
+        },
+        "translation": {
+          "x": 0.0,
+          "y": 0.0,
+          "z": 0.0
+        }
+      }
+    },
+    {
+      "destination": "core://core/container/camera0::camera_hs",
+      "identifier": "transform://core://core/container/pantilt0::pantilt_hs|core://core/container/camera0::camera_hs",
+      "source": "core://core/container/pantilt0::pantilt_hs",
+      "stamp": {
+        "nanosec": 306910006,
+        "sec": 1795964734
+      },
+      "transform": {
+        "rotation": {
+          "w": 1.0,
+          "x": 0.0,
+          "y": 0.0,
+          "z": 0.0
+        },
+        "translation": {
+          "x": 0.05,
+          "y": 0.0,
+          "z": 0.02
+        }
+      }
+    },
+    {
+      "destination": "core://core/container/odom::static_anchor",
+      "identifier": "transform://http://127.0.0.1:8000/container/map::periodic_anchor|core://core/container/odom::static_anchor",
+      "remote": {
+        "last_success": {
+          "nanosec": 810477436,
+          "sec": 1795964736
+        },
+        "rate": 10.0,
+        "state": "ok",
+        "system": "99fe64fe-7e47-499b-aeaf-6f9f5eb78f90",
+        "timeout": 3.0
+      },
+      "source": "http://127.0.0.1:8000/container/map::periodic_anchor",
+      "stamp": {
+        "nanosec": 306900267,
+        "sec": 1795964734
+      },
+      "transform": {
+        "rotation": {
+          "w": 1.0,
+          "x": 0.0,
+          "y": 0.0,
+          "z": 0.0
+        },
+        "translation": {
+          "x": 1.0,
+          "y": 2.0,
+          "z": 0.0
+        }
+      }
+    }
+  ],
+  "pose_listeners": [
+    {
+      "arg": "pose",
+      "container": "core://core/container/base0::mobile_base_hs",
+      "identifier": "pose_listener://core://core/container/base0::mobile_base_hs|core://core/process/print0::pose_print_hs|pose",
+      "initial": false,
+      "on_update": false,
+      "process": "core://core/process/print0::pose_print_hs",
+      "reference": "core://core/container/odom::static_anchor"
+    }
+  ]
+}

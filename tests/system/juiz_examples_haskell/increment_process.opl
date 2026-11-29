@@ -1,0 +1,12 @@
+Model "increment_process".
+
+"increment0" is a process [role: process, id: core://core/process/increment0::increment_process_hs, name: increment0, type: increment_process_hs, use_memo: false].
+"increment0" yields "increment0 out".
+"increment0" requires "increment0 arg1" [arg: arg1, arg_index: 0].
+
+"increment0 arg1" is an object [role: value, value_kind: input, default: 1].
+
+"increment0 out" is an object [role: value, value_kind: output].
+
+"increment_process" is an object [role: system, name: increment_process].
+"increment_process" exhibits "increment0".
