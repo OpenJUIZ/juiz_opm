@@ -200,7 +200,7 @@ checksum = "3bd1574e617a9a6c1f8f8181bd7e841e1f20e4277607ef28945765188d6284d4"
 
 [[package]]
 name = "juiz_opm"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "opm_graph",
  "opm_model",
@@ -246,7 +246,7 @@ checksum = "9f7c3e4beb33f85d45ae3e3a1792185706c8e16d043238c593331cc7cd313b50"
 
 [[package]]
 name = "opm_graph"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "flate2",
  "opm_model",
@@ -256,14 +256,14 @@ dependencies = [
 
 [[package]]
 name = "opm_model"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "roxmltree",
 ]
 
 [[package]]
 name = "opm_opl"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "opm_model",
 ]
