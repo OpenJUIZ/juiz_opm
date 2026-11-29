@@ -1,6 +1,6 @@
 # 使い方
 
-juiz_opm のコマンドで、juiz のシステムを OPM のモデル(juiz-OPL と交換形式の XML)にし、検査し、図や OPX にする手順。コマンドは `juiz_opm` 1 本にまとめてある([0018](decisions/0018-one-command-and-release.md))。
+juiz_opm のコマンドで、juiz のシステムを OPM のモデル(juiz-OPL と交換形式の XML)にし、検査し、図や OPX にする手順。コマンドは `juiz_opm` 1 本にまとめてある([0018](https://github.com/OpenJUIZ/juiz_opm/blob/main/docs/decisions/0018-one-command-and-release.md))。
 
 ## 1. 入れる
 
@@ -28,9 +28,9 @@ juiz_opm from-conf --xml control_loop.conf -o control_loop.xml  # 交換形式�
 ```
 
 - conf の `option` や `plugins` のようにモデルの外のものは、警告を出して写さない。
-- OPL は英語の文で、1 文が 1 つの事実。読み方は [spec/opl.md](../spec/opl.md)。
+- OPL は英語の文で、1 文が 1 つの事実。読み方は [spec/opl.md](https://github.com/OpenJUIZ/juiz_opm/blob/main/spec/opl.md)。
 
-動いている System から作ることもできる。conf に書いてない引数の順やデータ型が入る([spec/system.md](../spec/system.md))。
+動いている System から作ることもできる。conf に書いてない引数の順やデータ型が入る([spec/system.md](https://github.com/OpenJUIZ/juiz_opm/blob/main/spec/system.md))。
 
 ```sh
 juiz -f control_loop.conf -d &                                     # juiz で System を動かす
@@ -58,7 +58,7 @@ juiz_opm draw -T png -o out/ tutorial.opm.xml                # OPD ごとに out
 juiz_opm draw -T dot --diagram SD1 coffee_making.opm.xml     # OPM の形の DOT
 ```
 
-略式図の描き方は [spec/diagram.md](../spec/diagram.md)。図を OPD に分けて何を出すかを選ぶときは、XML の `<opm:diagram>` に書く。OPL と conf は OPD を持たないので、そこから作ったモデルは全体を 1 枚に描く。
+略式図の描き方は [spec/diagram.md](https://github.com/OpenJUIZ/juiz_opm/blob/main/spec/diagram.md)。図を OPD に分けて何を出すかを選ぶときは、XML の `<opm:diagram>` に書く。OPL と conf は OPD を持たないので、そこから作ったモデルは全体を 1 枚に描く。
 
 ## 5. OPCAT・OPCloud 向けに書き出す
 
@@ -66,7 +66,7 @@ juiz_opm draw -T dot --diagram SD1 coffee_making.opm.xml     # OPM の形の DOT
 juiz_opm opx control_loop.opl -o control_loop.opz   # .opz は gzip、.opx なら XML のまま
 ```
 
-OPD の無いモデルには SD と in-zoom の OPD を作ってから書く。OPX に書けないものは標準エラーに出る([spec/opx.md](../spec/opx.md))。OPCAT で読めることは確かめてある。
+OPD の無いモデルには SD と in-zoom の OPD を作ってから書く。OPX に書けないものは標準エラーに出る([spec/opx.md](https://github.com/OpenJUIZ/juiz_opm/blob/main/spec/opx.md))。OPCAT で読めることは確かめてある。
 
 ## 6. conf に戻す
 
