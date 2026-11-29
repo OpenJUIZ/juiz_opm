@@ -31,7 +31,7 @@ fn q(s: &str) -> String {
 /// frame, one edge per line (for the ranks), and the step order of InZooms.
 pub fn layout_dot(scene: &Scene, sizes: &Sizes, frame_label: &dyn Fn(&str) -> String) -> String {
     let mut o = String::new();
-    o.push_str("digraph g {\n  graph [rankdir=LR, nodesep=0.5, ranksep=0.9, fontname=\"Helvetica\"];\n  node [shape=box, fixedsize=true, label=\"\"];\n");
+    o.push_str("digraph g {\n  graph [rankdir=LR, nodesep=0.4, ranksep=0.6, fontname=\"Helvetica\"];\n  node [shape=box, fixedsize=true, label=\"\"];\n");
     // frames that a line starts or ends at get a point to aim at
     let aimed: Vec<&str> = scene
         .edges
@@ -113,7 +113,9 @@ pub fn layout_dot(scene: &Scene, sizes: &Sizes, frame_label: &dyn Fn(&str) -> St
             // the label takes room between the ranks, as it will in the drawing
             match &e.label {
                 Some(l) => {
-                    let _ = writeln!(o, "  {} -> {} [label={}, fontsize=9];", q(&a), q(&b), q(l));
+                    // one line per part, as drawn
+                    let l = q(l).replace(" · ", "\\n");
+                    let _ = writeln!(o, "  {} -> {} [label={}, fontsize=9];", q(&a), q(&b), l);
                 }
                 None => {
                     let _ = writeln!(o, "  {} -> {};", q(&a), q(&b));
