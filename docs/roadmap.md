@@ -16,6 +16,8 @@
 | 8 | 動いている System からの書き出し(profile_full)。conf に無い引数・引数の順・readonly・データ型・juiz:id を埋め、J10 を検査する([spec/system.md](../spec/system.md)) | 済み(0016。cpp・haskell のスナップショットも足した) |
 | 9 | OPX の書き出しと OPCloud での確認 | 書き出しは済み(0017)。OPCAT で読めることを確認。OPCloud は契約が要るので未確認 |
 | 9.5 | ツール化: コマンドを `juiz_opm` 1 本にまとめる、Linux・macOS・Windows の配布物、使い方の文書([usage.md](usage.md)) | 済み(0018) |
-| 10 | Claude 用の skill、juiz 本体の `juiz opl`、公式サイト | 未着手 |
+| 10a | Claude 用の skill(skills/juiz-opm)と Claude Code のプラグイン | 済み(0020) |
+| 10b | juiz 本体の `juiz opl` | 未着手(juiz_opm の取り込み方を決める) |
+| 10c | 公式サイトに skill と `juiz opl` の使い方を載せる | 未着手 |
 
 題材づくり(サンプル 4 リポジトリ(spec/opm-mapping.md §7)の conf を手で juiz-OPL に書き起こす)は Step 1〜3 と並行してよい。

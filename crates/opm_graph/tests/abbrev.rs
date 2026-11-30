@@ -322,3 +322,30 @@ fn texts_do_not_overlap() {
     }
     assert!(bad.is_empty(), "{}", bad.join("\n"));
 }
+
+#[test]
+fn publish_before_the_value_keeps_the_output_port() {
+    // the publish to a Topic comes before the result to the value; the value is still the
+    // output port, not an OPM box of its own
+    let m = opm_model::read::from_str(
+        r#"<opm:model xmlns:opm="https://openjuiz.github.io/ns/opm/v0"
+    xmlns:juiz="https://openjuiz.github.io/ns/juiz/v0" format_version="0.1" id="m" name="pub">
+  <opm:things>
+    <opm:object id="topic" name="chatter" juiz:role="topic"/>
+    <opm:process id="pub" name="talker0" juiz:role="process" juiz:type="talker"/>
+    <opm:object id="out" name="talker0 out" juiz:role="value" juiz:value_kind="output"
+        juiz:datatype="juiz.String"/>
+  </opm:things>
+  <opm:links>
+    <opm:result id="r1" source="pub" target="topic"/>
+    <opm:result id="r2" source="pub" target="out"/>
+  </opm:links>
+</opm:model>"#,
+    )
+    .unwrap();
+    let s = &scenes(&m)[0];
+    let ids: Vec<&str> = s.nodes.iter().map(|n| n.id.as_str()).collect();
+    assert_eq!(ids, ["topic", "pub"]);
+    assert!(s.edges.iter().all(|e| !matches!(e.kind, EdgeKind::Opm(_))));
+    assert_eq!(edges(s, EdgeKind::Publish).len(), 1);
+}

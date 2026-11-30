@@ -1,0 +1,20 @@
+Model "topic_chatter".
+
+"chat" is an object [role: system, name: chat].
+"chat" consists of "chatter".
+"chat" exhibits "listener0".
+"chat" exhibits "talker0".
+
+"chatter" is an object [role: topic, name: chatter].
+
+"listener0" is a process [role: process, name: listener0, type: listener].
+"listener0" yields "listener0 out".
+"chatter" initiates "listener0", which requires "chatter" [arg: msg, arg_index: 0].
+
+"listener0 out" is an object [role: value, value_kind: output].
+
+"talker0" is a process [role: process, name: talker0, type: talker].
+"talker0" yields "chatter".
+"talker0" yields "talker0 out".
+
+"talker0 out" is an object [role: value, datatype: juiz.String, value_kind: output].

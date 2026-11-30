@@ -1,0 +1,11 @@
+{
+  "name": "juiz-opm",
+  "owner": { "name": "ysuga" },
+  "plugins": [
+    {
+      "name": "juiz-opm",
+      "source": "./",
+      "description": "juiz のシステムを OPM のモデル(juiz-OPL)にし、検査し、略式図や OPX にする skill"
+    }
+  ]
+}

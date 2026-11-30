@@ -29,3 +29,4 @@
 | [0017](0017-opx-export.md) | OPX は opm_graph が書き出し、OPD の無いモデルには OPD を作ってから書く | 採用(案。OPCAT で確認済み) |
 | [0018](0018-one-command-and-release.md) | コマンドは juiz_opm 1 本にまとめ、タグを打つと CI が 4 種類の配布物を作る | 採用(案) |
 | [0019](0019-label-placement.md) | 略式図の線のラベルと注記は、線・文字・記号と重ならない場所を探して置く | 採用(案) |
+| [0020](0020-claude-skill.md) | Claude 用の skill は juiz_opm に置き、リポジトリを Claude Code のプラグインにもする。Step 10 は 10a〜10c に分ける | 採用(案) |
