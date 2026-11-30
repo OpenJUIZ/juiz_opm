@@ -17,9 +17,20 @@ juiz_opm opx my_system.opl -o my_system.opz          # OPCAT・OPCloud 向け
 
 通しの手順とコマンドの一覧は [docs/usage.md](docs/usage.md) にあります。
 
+### Claude の skill
+
+Claude にこの道具で juiz の構成図を描かせたり、juiz-OPL を書かせたりするための skill が [skills/juiz-opm/](skills/juiz-opm/) にあります。Claude Code ではこのリポジトリをプラグインとして入れられます。
+
+```text
+/plugin marketplace add OpenJUIZ/juiz_opm
+/plugin install juiz-opm@juiz-opm
+```
+
+ほかの入れ方は [docs/usage.md](docs/usage.md) の 7 にあります。
+
 ### In English
 
-`juiz_opm` turns juiz confs (or a running juiz System) into OPM models written in juiz-OPL or the interchange XML, checks them against the OPM and juiz rules, draws them as diagrams (SVG / PNG through Graphviz), and exports them as OPCAT files (OPX) for OPCAT and OPCloud. Install a release archive or run `cargo install --git https://github.com/OpenJUIZ/juiz_opm juiz_opm`; `juiz_opm --help` lists the commands. The documents in this repository are written in Japanese; the OPL itself is English.
+`juiz_opm` turns juiz confs (or a running juiz System) into OPM models written in juiz-OPL or the interchange XML, checks them against the OPM and juiz rules, draws them as diagrams (SVG / PNG through Graphviz), and exports them as OPCAT files (OPX) for OPCAT and OPCloud. Install a release archive or run `cargo install --git https://github.com/OpenJUIZ/juiz_opm juiz_opm`; `juiz_opm --help` lists the commands. A Claude skill that uses the tool lives in `skills/juiz-opm/`; in Claude Code, add this repository as a plugin marketplace and install the `juiz-opm` plugin. The documents in this repository are written in Japanese; the OPL itself is English.
 
 ## 状態
 
@@ -49,6 +60,7 @@ juiz_opm opx my_system.opl -o my_system.opz          # OPCAT・OPCloud 向け
 | [docs/research/](docs/research/) | 先行例の調査(OPCAT の保存形式など) |
 | [docs/usage.md](docs/usage.md) | 使い方(入れ方、conf から図・OPX までの手順、コマンドの一覧) |
 | [docs/roadmap.md](docs/roadmap.md) | 今後の作業の順番 |
+| [skills/juiz-opm/](skills/juiz-opm/)、[.claude-plugin/](.claude-plugin/) | Claude 用の skill と、Claude Code のプラグインの定義 |
 
 道具(Rust の workspace、`crates/` に置く):
 

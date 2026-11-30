@@ -1,0 +1,9 @@
+{
+  "name": "juiz-opm",
+  "version": "0.1.1",
+  "description": "juiz のシステムを OPM のモデル(juiz-OPL)にし、検査し、略式図や OPX にする skill",
+  "author": { "name": "ysuga" },
+  "homepage": "https://github.com/OpenJUIZ/juiz_opm",
+  "repository": "https://github.com/OpenJUIZ/juiz_opm",
+  "license": "MIT OR Apache-2.0"
+}

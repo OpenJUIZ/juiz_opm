@@ -76,6 +76,20 @@ juiz_opm fmt-conf control_loop.conf                      # conf を正規形で�
 juiz_opm round-trip control_loop.conf                    # conf → OPL → conf が同じになるか
 ```
 
+## 7. Claude に使わせる
+
+Claude 用の skill([skills/juiz-opm](https://github.com/OpenJUIZ/juiz_opm/tree/main/skills/juiz-opm))を入れると、Claude が「この conf の構成図を描いて」「この設計を juiz-OPL で書いて」と頼まれたときに、このコマンドを使い、検査を通してから図を見せる([0020](https://github.com/OpenJUIZ/juiz_opm/blob/main/docs/decisions/0020-claude-skill.md))。Claude が動く環境にも `juiz_opm` が要る(無ければ skill の手順で入れる)。
+
+- **Claude Code(プラグイン)**:
+
+  ```text
+  /plugin marketplace add OpenJUIZ/juiz_opm
+  /plugin install juiz-opm@juiz-opm
+  ```
+
+- **Claude Code(手で)**: リポジトリの `skills/juiz-opm` を `~/.claude/skills/`(どのプロジェクトでも)か、プロジェクトの `.claude/skills/` に写す。
+- **claude.ai**: `skills/juiz-opm` のフォルダーを zip にし、設定の skill から上げる。
+
 ## コマンドの一覧
 
 | コマンド | すること |
