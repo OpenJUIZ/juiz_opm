@@ -359,6 +359,8 @@ impl<'v, 'a> Builder<'v, 'a> {
         // return values first, so that connections find the port they start from
         for p in &procs {
             let mut out = None;
+            // the value (J1) takes the output port even when a publish to a Topic came first
+            let mut has_value = false;
             let mut st = status(&p.extensions);
             for l in self.links() {
                 if l.link.kind != LinkKind::Result || l.source.thing != p.id {
@@ -368,7 +370,8 @@ impl<'v, 'a> Builder<'v, 'a> {
                     continue;
                 };
                 match role(&v.extensions) {
-                    Some("value") if out.is_none() && l.target.state.is_none() => {
+                    Some("value") if !has_value && l.target.state.is_none() => {
+                        has_value = true;
                         out = Some(
                             juiz(&v.extensions, "datatype")
                                 .map(|d| short_type(d).to_string())
