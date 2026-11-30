@@ -38,18 +38,34 @@ fn examples_check_and_are_canonical() {
         let err = String::from_utf8_lossy(&o.stderr);
         assert!(o.status.success() && !err.contains("error["), "{f}: {err}");
         let o = run(&["opl", "fmt", "--check", &f]);
-        assert!(o.status.success(), "{f}: {}", String::from_utf8_lossy(&o.stderr));
+        assert!(
+            o.status.success(),
+            "{f}: {}",
+            String::from_utf8_lossy(&o.stderr)
+        );
         let o = run(&["to-conf", &f]);
-        assert!(o.status.success(), "{f}: {}", String::from_utf8_lossy(&o.stderr));
+        assert!(
+            o.status.success(),
+            "{f}: {}",
+            String::from_utf8_lossy(&o.stderr)
+        );
     }
 }
 
 #[test]
 fn front_matter_and_local_links() {
     let md = std::fs::read_to_string(skill().join("SKILL.md")).unwrap();
-    let front = md.strip_prefix("---\n").unwrap().split("\n---\n").next().unwrap();
+    let front = md
+        .strip_prefix("---\n")
+        .unwrap()
+        .split("\n---\n")
+        .next()
+        .unwrap();
     assert!(front.lines().any(|l| l == "name: juiz-opm"));
-    let desc = front.lines().find_map(|l| l.strip_prefix("description: ")).unwrap();
+    let desc = front
+        .lines()
+        .find_map(|l| l.strip_prefix("description: "))
+        .unwrap();
     assert!(!desc.is_empty() && desc.len() <= 1024 && !desc.contains('<'));
     // every relative link in the skill points at a file in the skill
     for name in ["SKILL.md", "references/juiz-opl.md"] {
