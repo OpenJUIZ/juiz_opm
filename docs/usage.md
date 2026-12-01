@@ -4,14 +4,22 @@ juiz_opm のコマンドで、juiz のシステムを OPM のモデル(juiz-OPL 
 
 ## 1. 入れる
 
-どちらか。
+どれか。
 
 - **配布物を使う**: [Releases](https://github.com/OpenJUIZ/juiz_opm/releases) から自分の OS の圧縮ファイル(Linux x86_64、macOS arm64 / x86_64、Windows x86_64)を落として展開し、`juiz_opm`(Windows は `juiz_opm.exe`)を PATH の通った場所に置く。
-- **ソースから入れる**(Rust が要る):
+- **crates.io から入れる**(Rust が要る。0.2.0 から、[0021](https://github.com/OpenJUIZ/juiz_opm/blob/main/docs/decisions/0021-publish-crates.md)):
+
+  ```sh
+  cargo install juiz_opm
+  ```
+
+- **main の最新を入れる**(Rust が要る):
 
   ```sh
   cargo install --git https://github.com/OpenJUIZ/juiz_opm juiz_opm
   ```
+
+- **juiz 本体の `juiz opl` を使う**: juiz に入っている版の juiz_opm が `juiz opl <命令>` で動く(`juiz opl from-conf ...`、`juiz opl draw ...`)。この文書の `juiz_opm` は `juiz opl` と読み替えてよい。
 
 図の SVG と DOT には [Graphviz](https://graphviz.org/) の `dot`、PNG にはさらに librsvg の `rsvg-convert` が要る。conf の変換、検査、OPX の書き出しには何も要らない。
 

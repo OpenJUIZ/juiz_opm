@@ -24,7 +24,7 @@ juiz_opm --version
 無ければ、どちらかで入れる。
 
 - 配布物: <https://github.com/OpenJUIZ/juiz_opm/releases> から OS に合う圧縮ファイル(`juiz_opm-v<版>-x86_64-unknown-linux-gnu.tar.gz` など)を落として展開し、`juiz_opm` を PATH に置く。
-- ソースから(Rust が要る): `cargo install --git https://github.com/OpenJUIZ/juiz_opm juiz_opm`
+- ソースから(Rust が要る): `cargo install juiz_opm`(crates.io に無い版や main の最新は `cargo install --git https://github.com/OpenJUIZ/juiz_opm juiz_opm`)
 
 図の SVG には Graphviz の `dot`、PNG にはさらに `rsvg-convert`(librsvg)が要る。検査・変換・OPX には要らない。juiz 本体に `juiz opl` があれば、`juiz opl <引数>` は `juiz_opm <引数>` と同じ。
 

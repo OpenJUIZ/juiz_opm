@@ -92,3 +92,16 @@ fn conf_commands_still_work() {
     assert!(o.status.success(), "{}", String::from_utf8_lossy(&o.stderr));
     assert!(!o.stdout.is_empty());
 }
+
+#[test]
+fn cli_runs_as_a_library() {
+    // juiz runs the command as `juiz opl` through juiz_opm::cli::run (decision 0021)
+    use std::process::ExitCode;
+    let run = |args: &[&str]| {
+        juiz_opm::cli::run("juiz opl", args.iter().map(|a| a.to_string()).collect())
+    };
+    assert_eq!(run(&["--version"]), ExitCode::SUCCESS);
+    assert_eq!(run(&["nonsense"]), ExitCode::from(2));
+    let conf = repo().join("tests/conf/juiz_examples_python/decrement_process.conf");
+    assert_eq!(run(&["check", conf.to_str().unwrap()]), ExitCode::SUCCESS);
+}

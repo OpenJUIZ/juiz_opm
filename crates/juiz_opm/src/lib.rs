@@ -12,6 +12,7 @@
 //!   manifests add to the model ([`to_model_with`]).
 
 pub mod check;
+pub mod cli;
 pub mod conf;
 pub mod from_model;
 pub mod system;

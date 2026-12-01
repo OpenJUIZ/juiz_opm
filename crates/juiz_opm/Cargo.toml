@@ -11,9 +11,9 @@ keywords = ["opm", "opl", "iso19450", "mbse", "juiz"]
 categories = ["command-line-utilities", "encoding"]
 
 [dependencies]
-opm_model = { path = "../opm_model" }
-opm_opl = { path = "../opm_opl" }
-opm_graph = { path = "../opm_graph" }
+opm_model = { workspace = true }
+opm_opl = { workspace = true }
+opm_graph = { workspace = true }
 serde_json = { version = "1", features = ["preserve_order"] }
 serde_yaml = "0.9"
 ureq = { version = "2", default-features = false, features = ["json"] }
