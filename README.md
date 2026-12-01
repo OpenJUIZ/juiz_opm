@@ -6,7 +6,7 @@ Specifications and tools for describing, exchanging and drawing juiz system mode
 
 ## 使い方
 
-コマンドは `juiz_opm` 1 本です。[Releases](https://github.com/OpenJUIZ/juiz_opm/releases) の配布物を使うか、`cargo install --git https://github.com/OpenJUIZ/juiz_opm juiz_opm` で入れます。
+コマンドは `juiz_opm` 1 本です。[Releases](https://github.com/OpenJUIZ/juiz_opm/releases) の配布物を使うか、`cargo install juiz_opm`(crates.io、0.2.0 から)で入れます。
 
 ```sh
 juiz_opm from-conf my_system.conf -o my_system.opl   # juiz の conf から juiz-OPL
@@ -30,7 +30,7 @@ Claude にこの道具で juiz の構成図を描かせたり、juiz-OPL を書�
 
 ### In English
 
-`juiz_opm` turns juiz confs (or a running juiz System) into OPM models written in juiz-OPL or the interchange XML, checks them against the OPM and juiz rules, draws them as diagrams (SVG / PNG through Graphviz), and exports them as OPCAT files (OPX) for OPCAT and OPCloud. Install a release archive or run `cargo install --git https://github.com/OpenJUIZ/juiz_opm juiz_opm`; `juiz_opm --help` lists the commands. A Claude skill that uses the tool lives in `skills/juiz-opm/`; in Claude Code, add this repository as a plugin marketplace and install the `juiz-opm` plugin. The documents in this repository are written in Japanese; the OPL itself is English.
+`juiz_opm` turns juiz confs (or a running juiz System) into OPM models written in juiz-OPL or the interchange XML, checks them against the OPM and juiz rules, draws them as diagrams (SVG / PNG through Graphviz), and exports them as OPCAT files (OPX) for OPCAT and OPCloud. Install a release archive or run `cargo install juiz_opm` (crates.io, from 0.2.0); `juiz_opm --help` lists the commands. A Claude skill that uses the tool lives in `skills/juiz-opm/`; in Claude Code, add this repository as a plugin marketplace and install the `juiz-opm` plugin. The documents in this repository are written in Japanese; the OPL itself is English.
 
 ## 状態
 

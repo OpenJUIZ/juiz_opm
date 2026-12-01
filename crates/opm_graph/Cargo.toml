@@ -11,8 +11,8 @@ keywords = ["opm", "iso19450", "mbse", "juiz", "graphviz"]
 categories = ["visualization", "command-line-utilities"]
 
 [dependencies]
-opm_model = { path = "../opm_model" }
-opm_opl = { path = "../opm_opl" }
+opm_model = { workspace = true }
+opm_opl = { workspace = true }
 flate2 = "1"
 
 [[bin]]

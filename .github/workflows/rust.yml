@@ -20,6 +20,8 @@ jobs:
       - run: cargo test
         env:
           OPM_ROUNDTRIP_OUT: target/roundtrip
+      # The crates must stay publishable to crates.io (decision 0021).
+      - run: cargo package --workspace --locked
       # The documents opm_model and opm_opl write must pass the XSD too (spec/xml.md §14).
       - uses: actions/setup-python@v5
         with:
