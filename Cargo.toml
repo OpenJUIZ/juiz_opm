@@ -3,7 +3,7 @@ resolver = "2"
 members = ["crates/opm_model", "crates/opm_opl", "crates/opm_graph", "crates/juiz_opm"]
 
 [workspace.package]
-version = "0.2.0"
+version = "0.2.1"
 edition = "2021"
 license = "MIT OR Apache-2.0"
 authors = ["ysuga"]
@@ -12,6 +12,6 @@ repository = "https://github.com/OpenJUIZ/juiz_opm"
 # The crates depend on each other by path and by version, so that they can be published to
 # crates.io (decision 0021). Keep the versions the same as workspace.package.version.
 [workspace.dependencies]
-opm_model = { path = "crates/opm_model", version = "0.2.0" }
-opm_opl = { path = "crates/opm_opl", version = "0.2.0" }
-opm_graph = { path = "crates/opm_graph", version = "0.2.0" }
+opm_model = { path = "crates/opm_model", version = "0.2.1" }
+opm_opl = { path = "crates/opm_opl", version = "0.2.1" }
+opm_graph = { path = "crates/opm_graph", version = "0.2.1" }

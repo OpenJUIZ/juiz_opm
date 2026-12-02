@@ -14,7 +14,7 @@ categories = ["command-line-utilities", "encoding"]
 opm_model = { workspace = true }
 opm_opl = { workspace = true }
 opm_graph = { workspace = true }
-serde_json = { version = "1", features = ["preserve_order"] }
+serde_json = "1"
 serde_yaml = "0.9"
 ureq = { version = "2", default-features = false, features = ["json"] }
 
