@@ -31,3 +31,4 @@
 | [0019](0019-label-placement.md) | 略式図の線のラベルと注記は、線・文字・記号と重ならない場所を探して置く | 採用(案) |
 | [0020](0020-claude-skill.md) | Claude 用の skill は juiz_opm に置き、リポジトリを Claude Code のプラグインにもする。Step 10 は 10a〜10c に分ける | 採用(案) |
 | [0021](0021-publish-crates.md) | 4 つのクレートを crates.io に公開し、juiz の `juiz opl` はそれに依存する | 採用(案) |
+| [0022](0022-json-key-order.md) | juiz_opm は serde_json の preserve_order を使わない。conf から作る JSON の鍵は符号位置の順にする | 採用(案) |

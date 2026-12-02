@@ -462,7 +462,7 @@ metamodel §9.5 の形を OPL で書くと次のとおり(注釈は要点だけ)
 - InZoom の step の中の Process、parts、Fan の並びの中の端は、名前の符号位置の順。`is initially` / `is finally` の State は `can be` の並びの順。
 - `{...}` は §6 の表の順、`[...]` は `role` を最初にし、続けて metamodel §9.3(Thing)か §9.4(リンク)の表の順、最後に `status`、`refs`。
 - 数は、整数なら小数点なしで、それ以外は元の値に戻る最も短い 10 進の表記で書く。translation と rotation は省いた成分を補って全部書く。
-- JSON の値は、空白を入れない形(`{"a":1,"b":[1,2]}`)で、オブジェクトの鍵の順は元のまま書く。
+- JSON の値は、空白を入れない形(`{"a":1,"b":[1,2]}`)で、オブジェクトの鍵の順は元のまま書く。conf や動いている System から作るとき(juiz_opm)は、元の順を持たないので鍵の符号位置の順になる([0022](../docs/decisions/0022-json-key-order.md))。
 
 ### 9.4 空白
 
