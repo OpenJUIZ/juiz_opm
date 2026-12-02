@@ -17,8 +17,8 @@
 | 9 | OPX の書き出しと OPCloud での確認 | 書き出しは済み(0017)。OPCAT で読めることを確認。OPCloud は契約が要るので未確認 |
 | 9.5 | ツール化: コマンドを `juiz_opm` 1 本にまとめる、Linux・macOS・Windows の配布物、使い方の文書([usage.md](usage.md)) | 済み(0018) |
 | 10a | Claude 用の skill(skills/juiz-opm)と Claude Code のプラグイン | 済み(0020) |
-| 10b-1 | クレートを crates.io に公開できる形にする(cli をライブラリに、publish の workflow) | 済み(0021。公開はタグ v0.2.0 を押したとき) |
-| 10b-2 | juiz 本体の `juiz opl`(公開した juiz_opm に依存) | 未着手 |
-| 10c | 公式サイトに skill と `juiz opl` の使い方を載せる | 未着手 |
+| 10b-1 | クレートを crates.io に公開できる形にする(cli をライブラリに、publish の workflow) | 済み(0021、0022。0.2.1 を公開) |
+| 10b-2 | juiz 本体の `juiz opl`(公開した juiz_opm に依存) | 済み(OpenJUIZ/juiz#733。0.8.1 の次の版から) |
+| 10c | 公式サイトに skill と `juiz opl` の使い方を載せる | 済み(OpenJUIZ/OpenJUIZ.github.io#140) |
 
 題材づくり(サンプル 4 リポジトリ(spec/opm-mapping.md §7)の conf を手で juiz-OPL に書き起こす)は Step 1〜3 と並行してよい。
