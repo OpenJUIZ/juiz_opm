@@ -91,7 +91,7 @@ J10([metamodel.md](metamodel.md) §9.6)は、Composite の型の一覧が要る�
 
 ## 6. テスト
 
-- `tests/system/<リポジトリ>/<名前>.json` は `tests/conf/<リポジトリ>/<名前>.conf` を動かして取ったスナップショット。juiz_examples_rust の 14 本、juiz_examples_python の 6 本、juiz_examples_cpp と juiz_examples_haskell の 10 本ずつがある。transformations_robot は transformations_map の System(port 8000)と並べて動かして取った。typed_mismatch は juiz が型の不一致で起動を止めるので取れない(サンプルの意図どおり)。packages/talker_listener/app.conf はプラグインを `.juizapp` にまとめてから動かすもので、中身は talker_listener と同じなので取っていない。
+- `tests/system/<リポジトリ>/<名前>.json` は `tests/conf/<リポジトリ>/<名前>.conf` を動かして取ったスナップショット。juiz_examples_rust の 15 本、juiz_examples_python の 7 本、juiz_examples_cpp と juiz_examples_haskell の 10 本ずつがある。transformations_robot は transformations_map の System(port 8000)と並べて動かして取った。typed_mismatch は juiz が型の不一致で起動を止めるので取れない(サンプルの意図どおり)。packages/talker_listener/app.conf はプラグインを `.juizapp` にまとめてから動かすもので、中身は talker_listener と同じなので取っていない。
 - rust の transformations_robot 以外と python のスナップショットは juiz 0.12.0 で取り直した([0023](../docs/decisions/0023-follow-juiz-0.12.md))。rust の 10 本は 0.5.0 のときと書き出す OPL が一字一句同じだった。python と rust の typed_pose は、Python の基本型の戻り値に型が付いた(juiz 0.6.1)ので `juiz:datatype` が増えた。python の relocalization・navigation_action は先に `juiz idl -g python -o gen types/navigation.jidl` で型を作り、`gen` を PYTHONPATH に足して動かす。
 - rust の transformations_robot と cpp・haskell のスナップショットは juiz 0.5.0 で取った。cpp は `cmake --build build`、haskell は `./build.sh` でプラグインをビルドしてから動かす。typed_pose は先に `juiz idl -g python -o gen types/geometry.jidl` で Python の型を作っておく。
 - 次を確かめる(`crates/juiz_opm/tests/system_files.rs`):

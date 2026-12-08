@@ -1,0 +1,915 @@
+{
+  "composites": [
+    {
+      "arguments": [
+        {
+          "default": {
+            "angular": 0.2,
+            "linear": 0.5
+          },
+          "description": {
+            "text": "Default description for argument twist"
+          },
+          "name": "twist",
+          "schema": {
+            "avro": {
+              "doc": "平面上の速度",
+              "fields": [
+                {
+                  "default": 0.0,
+                  "doc": "前向きの速さ [m/s]",
+                  "name": "linear",
+                  "type": "double"
+                },
+                {
+                  "default": 0.0,
+                  "doc": "回る速さ [rad/s]",
+                  "name": "angular",
+                  "type": "double"
+                }
+              ],
+              "name": "Twist2D",
+              "namespace": "examples.geometry",
+              "type": "record"
+            },
+            "fingerprint": "sha256:115b9e0f7b27c487a3af04922d19364cc387e3116468e90f22034c4f51a9fe71",
+            "name": "examples.geometry.Twist2D"
+          },
+          "type_name": "Object"
+        },
+        {
+          "default": 0.1,
+          "description": {
+            "text": "Default description for argument dt"
+          },
+          "name": "dt",
+          "type_name": "Float"
+        },
+        {
+          "default": 1.0,
+          "description": {
+            "text": "Default description for argument interval"
+          },
+          "name": "interval",
+          "type_name": "Float"
+        }
+      ],
+      "broker_name": "core",
+      "broker_type_name": "core",
+      "composition": {
+        "body": {
+          "match": {
+            "cases": [
+              {
+                "as": "r",
+                "case": "examples.navigation.Relocalize",
+                "then": {
+                  "args": {
+                    "hint": {
+                      "ref": "r"
+                    }
+                  },
+                  "process": "relocalize_action"
+                }
+              },
+              {
+                "as": "h",
+                "case": "examples.navigation.Hold",
+                "then": {
+                  "args": {
+                    "hold": {
+                      "ref": "h"
+                    }
+                  },
+                  "process": "hold_action"
+                }
+              }
+            ],
+            "on": {
+              "args": {
+                "dt": {
+                  "expose": "dt"
+                },
+                "interval": {
+                  "expose": "interval"
+                },
+                "twist": {
+                  "expose": "twist"
+                }
+              },
+              "container": "robot",
+              "process": "patrol_step"
+            }
+          }
+        },
+        "containers": {
+          "robot": "patrol"
+        }
+      },
+      "container_name": null,
+      "container_type": "composite_container",
+      "description": {
+        "text": "1 周期進み、次にすることの種類ごとに relocalize_action か hold_action を呼ぶ"
+      },
+      "factory": "composite_container_process_factory",
+      "language": "rust",
+      "name": null,
+      "namespace": "",
+      "output_schema": {
+        "avro": [
+          "null",
+          "string"
+        ],
+        "fingerprint": "sha256:5ec9bfb57a4af8880b4ab674393ed4f11201c5be1a7e9f0d9506f32e07397f5c",
+        "name": "string?"
+      },
+      "outputs": null,
+      "publishes": [],
+      "subscribes": {},
+      "type_name": "patrol_dispatch",
+      "use_memo": false
+    }
+  ],
+  "connections": [],
+  "format": "juiz_opm/system/0",
+  "pose_listeners": [],
+  "system": {
+    "broker_name": "core",
+    "broker_type_name": "core",
+    "class_name": "broker_proxy",
+    "core_store": {
+      "broker_factories": {
+        "http": {
+          "broker_name": "core",
+          "broker_type_name": "core",
+          "class_name": "broker_factory",
+          "identifier": "core://core/broker_factory/http::http",
+          "name": "http",
+          "type_name": "http"
+        },
+        "local": {
+          "broker_name": "core",
+          "broker_type_name": "core",
+          "class_name": "broker_factory",
+          "identifier": "core://core/broker_factory/local::local",
+          "name": "local",
+          "type_name": "local"
+        }
+      },
+      "broker_proxies": [],
+      "brokers": [
+        {
+          "broker_name": "core",
+          "broker_type_name": "core",
+          "description": {
+            "text": ""
+          },
+          "name": "local",
+          "type_name": "local"
+        },
+        {
+          "broker_name": "core",
+          "broker_type_name": "core",
+          "description": {
+            "text": ""
+          },
+          "name": "127.0.0.1:8000",
+          "type_name": "http"
+        }
+      ],
+      "container_factories": [
+        {
+          "__class__": "ContainerFactoryWrapper",
+          "broker_name": "core",
+          "broker_type_name": "core",
+          "class_name": "container_factory",
+          "container_factory": {
+            "arguments": [],
+            "broker_name": "core",
+            "broker_type_name": "core",
+            "class_name": "container_factory",
+            "identifier": "core://core/container_factory/patrol::patrol",
+            "language": "rust",
+            "model": null,
+            "name": "patrol",
+            "type_name": "patrol"
+          },
+          "identifier": "core://core/container_factory/patrol::patrol",
+          "language": "rust",
+          "name": "patrol",
+          "plugin": {
+            "abi": "c",
+            "path": "./target/debug/libnavigation_action.so"
+          },
+          "type_name": "patrol"
+        }
+      ],
+      "container_process_factories": [
+        {
+          "broker_name": "core",
+          "broker_type_name": "core",
+          "class_name": "container_process_factory",
+          "container_process_factory": {
+            "arguments": [
+              {
+                "default": {
+                  "angular": 0.2,
+                  "linear": 0.5
+                },
+                "description": {
+                  "text": "Default description for argument twist"
+                },
+                "name": "twist",
+                "schema": {
+                  "avro": {
+                    "doc": "平面上の速度",
+                    "fields": [
+                      {
+                        "default": 0.0,
+                        "doc": "前向きの速さ [m/s]",
+                        "name": "linear",
+                        "type": "double"
+                      },
+                      {
+                        "default": 0.0,
+                        "doc": "回る速さ [rad/s]",
+                        "name": "angular",
+                        "type": "double"
+                      }
+                    ],
+                    "name": "Twist2D",
+                    "namespace": "examples.geometry",
+                    "type": "record"
+                  },
+                  "fingerprint": "sha256:115b9e0f7b27c487a3af04922d19364cc387e3116468e90f22034c4f51a9fe71",
+                  "name": "examples.geometry.Twist2D"
+                },
+                "type_name": "Object"
+              },
+              {
+                "default": 0.1,
+                "description": {
+                  "text": "Default description for argument dt"
+                },
+                "name": "dt",
+                "type_name": "Float"
+              },
+              {
+                "default": 1.0,
+                "description": {
+                  "text": "Default description for argument interval"
+                },
+                "name": "interval",
+                "type_name": "Float"
+              }
+            ],
+            "broker_name": "core",
+            "broker_type_name": "core",
+            "class_name": "container_process_factory",
+            "identifier": "core://core/container_process_factory/patrol_step::patrol_step",
+            "language": "rust",
+            "name": "patrol_step",
+            "type_name": "patrol_step"
+          },
+          "identifier": "core://core/container_process_factory/patrol_step::patrol_step",
+          "language": "rust",
+          "name": "patrol_step",
+          "plugin": {
+            "abi": "c",
+            "path": "./target/debug/libnavigation_action.so"
+          },
+          "type_name": "patrol_step"
+        },
+        {
+          "arguments": [
+            {
+              "default": {
+                "angular": 0.2,
+                "linear": 0.5
+              },
+              "description": {
+                "text": "Default description for argument twist"
+              },
+              "name": "twist",
+              "schema": {
+                "avro": {
+                  "doc": "平面上の速度",
+                  "fields": [
+                    {
+                      "default": 0.0,
+                      "doc": "前向きの速さ [m/s]",
+                      "name": "linear",
+                      "type": "double"
+                    },
+                    {
+                      "default": 0.0,
+                      "doc": "回る速さ [rad/s]",
+                      "name": "angular",
+                      "type": "double"
+                    }
+                  ],
+                  "name": "Twist2D",
+                  "namespace": "examples.geometry",
+                  "type": "record"
+                },
+                "fingerprint": "sha256:115b9e0f7b27c487a3af04922d19364cc387e3116468e90f22034c4f51a9fe71",
+                "name": "examples.geometry.Twist2D"
+              },
+              "type_name": "Object"
+            },
+            {
+              "default": 0.1,
+              "description": {
+                "text": "Default description for argument dt"
+              },
+              "name": "dt",
+              "type_name": "Float"
+            },
+            {
+              "default": 1.0,
+              "description": {
+                "text": "Default description for argument interval"
+              },
+              "name": "interval",
+              "type_name": "Float"
+            }
+          ],
+          "broker_name": "core",
+          "broker_type_name": "core",
+          "class_name": "container_process_factory",
+          "composition": {
+            "body": {
+              "match": {
+                "cases": [
+                  {
+                    "as": "r",
+                    "case": "examples.navigation.Relocalize",
+                    "then": {
+                      "args": {
+                        "hint": {
+                          "ref": "r"
+                        }
+                      },
+                      "process": "relocalize_action"
+                    }
+                  },
+                  {
+                    "as": "h",
+                    "case": "examples.navigation.Hold",
+                    "then": {
+                      "args": {
+                        "hold": {
+                          "ref": "h"
+                        }
+                      },
+                      "process": "hold_action"
+                    }
+                  }
+                ],
+                "on": {
+                  "args": {
+                    "dt": {
+                      "expose": "dt"
+                    },
+                    "interval": {
+                      "expose": "interval"
+                    },
+                    "twist": {
+                      "expose": "twist"
+                    }
+                  },
+                  "container": "robot",
+                  "process": "patrol_step"
+                }
+              }
+            },
+            "containers": {
+              "robot": "patrol"
+            }
+          },
+          "container_type": "composite_container",
+          "identifier": "core://core/container_process_factory/patrol_dispatch::patrol_dispatch",
+          "language": "rust",
+          "name": "patrol_dispatch",
+          "type_name": "patrol_dispatch"
+        }
+      ],
+      "container_processes": [
+        {
+          "arguments": [
+            {
+              "default": {
+                "angular": 0.2,
+                "linear": 0.5
+              },
+              "description": {
+                "text": "Default description for argument twist"
+              },
+              "name": "twist",
+              "schema": {
+                "avro": {
+                  "doc": "平面上の速度",
+                  "fields": [
+                    {
+                      "default": 0.0,
+                      "doc": "前向きの速さ [m/s]",
+                      "name": "linear",
+                      "type": "double"
+                    },
+                    {
+                      "default": 0.0,
+                      "doc": "回る速さ [rad/s]",
+                      "name": "angular",
+                      "type": "double"
+                    }
+                  ],
+                  "name": "Twist2D",
+                  "namespace": "examples.geometry",
+                  "type": "record"
+                },
+                "fingerprint": "sha256:115b9e0f7b27c487a3af04922d19364cc387e3116468e90f22034c4f51a9fe71",
+                "name": "examples.geometry.Twist2D"
+              },
+              "type_name": "Object"
+            },
+            {
+              "default": 0.1,
+              "description": {
+                "text": "Default description for argument dt"
+              },
+              "name": "dt",
+              "type_name": "Float"
+            },
+            {
+              "default": 1.0,
+              "description": {
+                "text": "Default description for argument interval"
+              },
+              "name": "interval",
+              "type_name": "Float"
+            }
+          ],
+          "broker_name": "core",
+          "broker_type_name": "core",
+          "class_name": "container_process",
+          "composition": {
+            "body": {
+              "match": {
+                "cases": [
+                  {
+                    "as": "r",
+                    "case": "examples.navigation.Relocalize",
+                    "then": {
+                      "args": {
+                        "hint": {
+                          "ref": "r"
+                        }
+                      },
+                      "process": "relocalize_action"
+                    }
+                  },
+                  {
+                    "as": "h",
+                    "case": "examples.navigation.Hold",
+                    "then": {
+                      "args": {
+                        "hold": {
+                          "ref": "h"
+                        }
+                      },
+                      "process": "hold_action"
+                    }
+                  }
+                ],
+                "on": {
+                  "args": {
+                    "dt": {
+                      "expose": "dt"
+                    },
+                    "interval": {
+                      "expose": "interval"
+                    },
+                    "twist": {
+                      "expose": "twist"
+                    }
+                  },
+                  "container": "robot",
+                  "process": "patrol_step"
+                }
+              }
+            },
+            "containers": {
+              "robot": "patrol"
+            }
+          },
+          "container_name": "patrol_cc0",
+          "container_type": "composite_container",
+          "description": {
+            "text": "1 周期進み、次にすることの種類ごとに relocalize_action か hold_action を呼ぶ"
+          },
+          "factory": "composite_container_process_factory",
+          "identifier": "core://core/container_process/dispatch0::patrol_dispatch:patrol_cc0",
+          "language": "rust",
+          "last_output_none": true,
+          "name": "dispatch0",
+          "namespace": "",
+          "output_schema": {
+            "avro": [
+              "null",
+              "string"
+            ],
+            "fingerprint": "sha256:5ec9bfb57a4af8880b4ab674393ed4f11201c5be1a7e9f0d9506f32e07397f5c",
+            "name": "string?"
+          },
+          "outputs": null,
+          "publishes": [],
+          "subscribes": {},
+          "type_name": "patrol_dispatch",
+          "use_memo": false
+        }
+      ],
+      "containers": [
+        {
+          "args": {},
+          "arguments": [],
+          "class_name": "container",
+          "description": {
+            "text": "Default description of Container(patrol)"
+          },
+          "factory": "patrol_factory",
+          "identifier": "core://core/container/robot0::patrol",
+          "language": "rust",
+          "model": null,
+          "name": "robot0",
+          "namespace": "",
+          "parent_name": null,
+          "parent_type_name": null,
+          "processes": [],
+          "type_name": "patrol"
+        },
+        {
+          "args": {},
+          "arguments": [],
+          "class_name": "container",
+          "description": {
+            "text": ""
+          },
+          "factory": "composite_container",
+          "identifier": "core://core/container/patrol_cc0::composite_container",
+          "language": "rust",
+          "model": null,
+          "name": "patrol_cc0",
+          "namespace": "",
+          "parent_name": null,
+          "parent_type_name": null,
+          "processes": [
+            {
+              "arguments": [
+                {
+                  "default": {
+                    "angular": 0.2,
+                    "linear": 0.5
+                  },
+                  "description": {
+                    "text": "Default description for argument twist"
+                  },
+                  "name": "twist",
+                  "schema": {
+                    "avro": {
+                      "doc": "平面上の速度",
+                      "fields": [
+                        {
+                          "default": 0.0,
+                          "doc": "前向きの速さ [m/s]",
+                          "name": "linear",
+                          "type": "double"
+                        },
+                        {
+                          "default": 0.0,
+                          "doc": "回る速さ [rad/s]",
+                          "name": "angular",
+                          "type": "double"
+                        }
+                      ],
+                      "name": "Twist2D",
+                      "namespace": "examples.geometry",
+                      "type": "record"
+                    },
+                    "fingerprint": "sha256:115b9e0f7b27c487a3af04922d19364cc387e3116468e90f22034c4f51a9fe71",
+                    "name": "examples.geometry.Twist2D"
+                  },
+                  "type_name": "Object"
+                },
+                {
+                  "default": 0.1,
+                  "description": {
+                    "text": "Default description for argument dt"
+                  },
+                  "name": "dt",
+                  "type_name": "Float"
+                },
+                {
+                  "default": 1.0,
+                  "description": {
+                    "text": "Default description for argument interval"
+                  },
+                  "name": "interval",
+                  "type_name": "Float"
+                }
+              ],
+              "broker_name": "core",
+              "broker_type_name": "core",
+              "class_name": "container_process",
+              "composition": {
+                "body": {
+                  "match": {
+                    "cases": [
+                      {
+                        "as": "r",
+                        "case": "examples.navigation.Relocalize",
+                        "then": {
+                          "args": {
+                            "hint": {
+                              "ref": "r"
+                            }
+                          },
+                          "process": "relocalize_action"
+                        }
+                      },
+                      {
+                        "as": "h",
+                        "case": "examples.navigation.Hold",
+                        "then": {
+                          "args": {
+                            "hold": {
+                              "ref": "h"
+                            }
+                          },
+                          "process": "hold_action"
+                        }
+                      }
+                    ],
+                    "on": {
+                      "args": {
+                        "dt": {
+                          "expose": "dt"
+                        },
+                        "interval": {
+                          "expose": "interval"
+                        },
+                        "twist": {
+                          "expose": "twist"
+                        }
+                      },
+                      "container": "robot",
+                      "process": "patrol_step"
+                    }
+                  }
+                },
+                "containers": {
+                  "robot": "patrol"
+                }
+              },
+              "container_name": "patrol_cc0",
+              "container_type": "composite_container",
+              "description": {
+                "text": "1 周期進み、次にすることの種類ごとに relocalize_action か hold_action を呼ぶ"
+              },
+              "factory": "composite_container_process_factory",
+              "identifier": "core://core/container_process/dispatch0::patrol_dispatch:patrol_cc0",
+              "language": "rust",
+              "last_output_none": true,
+              "name": "dispatch0",
+              "namespace": "",
+              "output_schema": {
+                "avro": [
+                  "null",
+                  "string"
+                ],
+                "fingerprint": "sha256:5ec9bfb57a4af8880b4ab674393ed4f11201c5be1a7e9f0d9506f32e07397f5c",
+                "name": "string?"
+              },
+              "outputs": null,
+              "publishes": [],
+              "subscribes": {},
+              "type_name": "patrol_dispatch",
+              "use_memo": false
+            }
+          ],
+          "slots": {
+            "robot": "core://core/container/robot0::patrol"
+          },
+          "type_name": "composite_container"
+        }
+      ],
+      "ec_factories": {
+        "TimerEC": {
+          "broker_name": "core",
+          "broker_type_name": "core",
+          "class_name": "execution_context_factory",
+          "identifier": "core://core/execution_context_factory/TimerEC::TimerEC",
+          "name": "TimerEC",
+          "type_name": "TimerEC"
+        },
+        "main_loop_ec": {
+          "broker_name": "core",
+          "broker_type_name": "core",
+          "class_name": "execution_context_factory",
+          "identifier": "core://core/execution_context_factory/main_loop_ec::main_loop_ec",
+          "name": "main_loop_ec",
+          "type_name": "main_loop_ec"
+        }
+      },
+      "ecs": {
+        "core://core/execution_context/patrol_ec::TimerEC": {
+          "auto_start": true,
+          "broker_name": "core",
+          "broker_type_name": "core",
+          "class_name": "execution_context",
+          "identifier": "core://core/execution_context/patrol_ec::TimerEC",
+          "name": "patrol_ec",
+          "namespace": "",
+          "rate": 10.0,
+          "state": "STARTED",
+          "targets": [
+            {
+              "broker_name": "core",
+              "broker_type_name": "core",
+              "class_name": "container_process",
+              "container_name": "patrol_cc0",
+              "name": "dispatch0",
+              "namespace": "",
+              "type_name": "patrol_dispatch:patrol_cc0"
+            }
+          ],
+          "type_name": "TimerEC"
+        }
+      },
+      "process_factories": [
+        {
+          "broker_name": "core",
+          "broker_type_name": "core",
+          "class_name": "process_factory",
+          "given_process_factory": {
+            "arguments": [
+              {
+                "default": {},
+                "description": {
+                  "text": "Default description for argument hold"
+                },
+                "name": "hold",
+                "schema": {
+                  "avro": {
+                    "doc": "止まって待つ",
+                    "fields": [
+                      {
+                        "default": "",
+                        "name": "reason",
+                        "type": "string"
+                      }
+                    ],
+                    "name": "Hold",
+                    "namespace": "examples.navigation",
+                    "type": "record"
+                  },
+                  "fingerprint": "sha256:16d271666bc77b023a273bb2b217468f576b126ad24e09fb54b66ab31d20acc0",
+                  "name": "examples.navigation.Hold"
+                },
+                "type_name": "Object"
+              }
+            ],
+            "broker_name": "core",
+            "broker_type_name": "core",
+            "class_name": "process_factory",
+            "identifier": "core://core/process_factory/hold_action::hold_action",
+            "language": "rust",
+            "name": "hold_action",
+            "type_name": "hold_action"
+          },
+          "identifier": "core://core/process_factory/hold_action::hold_action",
+          "language": "rust",
+          "name": "hold_action",
+          "plugin": {
+            "abi": "c",
+            "path": "./target/debug/libnavigation_action.so"
+          },
+          "type_name": "hold_action"
+        },
+        {
+          "broker_name": "core",
+          "broker_type_name": "core",
+          "class_name": "process_factory",
+          "given_process_factory": {
+            "arguments": [
+              {
+                "default": {
+                  "hint": {}
+                },
+                "description": {
+                  "text": "Default description for argument hint"
+                },
+                "name": "hint",
+                "schema": {
+                  "avro": {
+                    "doc": "自己位置を合わせ直す。hint は今の推定位置",
+                    "fields": [
+                      {
+                        "name": "hint",
+                        "type": {
+                          "doc": "平面上の姿勢",
+                          "fields": [
+                            {
+                              "default": {
+                                "x": 0.0,
+                                "y": 0.0
+                              },
+                              "name": "position",
+                              "type": {
+                                "doc": "平面上の点 [m]",
+                                "fields": [
+                                  {
+                                    "default": 0.0,
+                                    "name": "x",
+                                    "type": "double"
+                                  },
+                                  {
+                                    "default": 0.0,
+                                    "name": "y",
+                                    "type": "double"
+                                  }
+                                ],
+                                "name": "Point2D",
+                                "namespace": "examples.geometry",
+                                "type": "record"
+                              }
+                            },
+                            {
+                              "default": 0.0,
+                              "doc": "向き [rad]",
+                              "name": "theta",
+                              "type": "double"
+                            },
+                            {
+                              "default": "map",
+                              "doc": "座標系の名前",
+                              "name": "frame_id",
+                              "type": "string"
+                            }
+                          ],
+                          "name": "Pose2D",
+                          "namespace": "examples.geometry",
+                          "type": "record"
+                        }
+                      }
+                    ],
+                    "name": "Relocalize",
+                    "namespace": "examples.navigation",
+                    "type": "record"
+                  },
+                  "fingerprint": "sha256:7362a0e3f1b1b1572b2523584ee7d987c911d3b8cdac5231b7f3587e1f398564",
+                  "name": "examples.navigation.Relocalize"
+                },
+                "type_name": "Object"
+              }
+            ],
+            "broker_name": "core",
+            "broker_type_name": "core",
+            "class_name": "process_factory",
+            "identifier": "core://core/process_factory/relocalize_action::relocalize_action",
+            "language": "rust",
+            "name": "relocalize_action",
+            "type_name": "relocalize_action"
+          },
+          "identifier": "core://core/process_factory/relocalize_action::relocalize_action",
+          "language": "rust",
+          "name": "relocalize_action",
+          "plugin": {
+            "abi": "c",
+            "path": "./target/debug/libnavigation_action.so"
+          },
+          "type_name": "relocalize_action"
+        }
+      ],
+      "processes": [],
+      "topics": []
+    },
+    "identifier": "core://core/broker_proxy/core::core",
+    "mastersystem": [],
+    "name": "core",
+    "subsystems": [],
+    "system_store": {
+      "broker_factories": [
+        "local",
+        "http"
+      ],
+      "broker_proxies": [],
+      "brokers": [
+        "local",
+        "http"
+      ],
+      "uuid": "5ffc2213-aeb5-4cc9-821c-fb5148150755"
+    },
+    "type_name": "core"
+  },
+  "transforms": []
+}

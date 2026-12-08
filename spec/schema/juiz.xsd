@@ -145,6 +145,8 @@
   <xs:attribute name="connection" type="juiz:Connection"/>
   <xs:attribute name="connection_name" type="juiz:Token"/>
   <xs:attribute name="case" type="juiz:Token"/>
+  <xs:attribute name="as" type="juiz:Token"/>
+  <xs:attribute name="ref" type="juiz:Token"/>
   <xs:attribute name="order" type="xs:nonNegativeInteger"/>
   <xs:attribute name="slot_name" type="juiz:Token"/>
   <xs:attribute name="reference" type="juiz:Token"/>

@@ -68,6 +68,8 @@ const LINK_KEYS: &[(&str, Form)] = &[
     ("connection_name", Form::Word),
     ("case", Form::Word),
     ("applied", Form::Json),
+    ("as", Form::Word),
+    ("ref", Form::Word),
     ("order", Form::Number),
     ("slot_name", Form::Word),
     ("reference", Form::Word),

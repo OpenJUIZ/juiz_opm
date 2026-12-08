@@ -246,6 +246,10 @@ fn process_ref(v: &Json) -> Option<ProcessRef> {
 }
 
 fn node(v: &Json) -> Result<Node, String> {
+    // juiz writes a match and a ref in the profile as the conf does (composition.md §3.5).
+    if v.get("match").is_some() || v.get("ref").is_some() {
+        return crate::conf::read_node(v, "body");
+    }
     if let Some(c) = v.get("const") {
         return Ok(Node::Const(c.clone()));
     }

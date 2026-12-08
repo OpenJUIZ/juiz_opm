@@ -51,13 +51,13 @@
 | Transform | `"t" is an object [role: transform, name: t, translation: 0.1 0 0.5].` `"t" source "base" [end: source].` `"t" destination "arm" [end: destination].` |
 | 実装状況 | 宣言かリンクの `[...]` の最後に `status: planned` / `in_progress` / `merged` / `defect` / `released`(省略は released)と `refs: juiz#123 juiz#456` |
 
-Composite(式の木)と pose_listener の形は長いので、`from-conf` の出力か、juiz_opm の [tests/conf/](https://github.com/OpenJUIZ/juiz_opm/tree/main/tests/conf) の `*.opl`(サンプル 4 リポジトリの conf から作ったもの)を手本にする。
+Composite(式の木)と pose_listener の形は長いので、`from-conf` の出力か、juiz_opm の [tests/conf/](https://github.com/OpenJUIZ/juiz_opm/tree/main/tests/conf) の `*.opl`(サンプル 4 リポジトリの conf から作ったもの)を手本にする。Composite の match(juiz 0.8.0 から)は navigation_match.opl が手本(match は `type: match` の node、case は `on` の value の State と condition で表す)。
 
 ## 注釈の鍵
 
 Thing に付ける: `role`、`id`(juiz の ID)、`name`、`namespace`、`type`、`datatype`、`value_kind`(`output` / `input` / `intermediate` / `const`)、`value`、`rate`、`use_memo`、`run_on`、`path`、`translation`、`rotation`、`writers`、`params`、`default`、`status`、`refs`。
 
-リンクに付ける: `arg`、`arg_index`、`connection`(`push` / `pull` / `apply`)、`connection_name`、`case`、`applied`、`order`、`slot_name`、`reference`、`initial`、`on_update`、`end`、`status`、`refs`。
+リンクに付ける: `arg`、`arg_index`、`connection`(`push` / `pull` / `apply`)、`connection_name`、`case`、`as`、`ref`、`applied`、`order`、`slot_name`、`reference`、`initial`、`on_update`、`end`、`status`、`refs`。
 
 値の書き方: 語は空白や `,` `[` `]` `{` `}` `"` を含むなら引用する。`params`・`default`・`applied`・`value` は JSON の値 1 つ。`refs`・`writers` は空白区切りの並び。
 

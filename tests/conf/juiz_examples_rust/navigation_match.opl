@@ -1,0 +1,60 @@
+Model "navigation_match".
+
+"dispatch0" is a process [role: container_process, name: dispatch0, type: patrol_dispatch].
+"dispatch0" affects "patrol_cc0".
+"dispatch0" yields "dispatch0 out".
+
+"dispatch0 out" is an object [role: value, value_kind: output].
+
+"navigation_match" is an object [role: system, name: navigation_match].
+"navigation_match" consists of "patrol_cc0".
+"navigation_match" consists of "patrol_ec".
+"navigation_match" consists of "robot0".
+"navigation_match" exhibits "dispatch0".
+
+"patrol_cc0" is an object [role: composite_container, name: patrol_cc0].
+"patrol_cc0" consists of "robot0" [slot_name: robot].
+
+"patrol_dispatch" is a process {description: "1 周期進み、次にすることの種類ごとに relocalize_action か hold_action を呼ぶ"} [role: composite, type: patrol_dispatch].
+"patrol_dispatch" zooms into "patrol_dispatch body.on", "patrol_dispatch body[examples.navigation.Relocalize]", "patrol_dispatch body[examples.navigation.Hold]", and "patrol_dispatch body", in that sequence, as well as "patrol_dispatch body.on out", "patrol_dispatch body[examples.navigation.Hold] out", "patrol_dispatch body[examples.navigation.Relocalize] out", and "patrol_dispatch robot".
+
+"patrol_dispatch body" is a process [role: node, type: match, path: body].
+"patrol_dispatch body" yields "patrol_dispatch out".
+"patrol_dispatch body" requires "patrol_dispatch body.on out" [arg: on, arg_index: 0].
+"patrol_dispatch body" requires "patrol_dispatch body[examples.navigation.Hold] out" [arg: "[examples.navigation.Hold]", arg_index: 2, as: h].
+"patrol_dispatch body" requires "patrol_dispatch body[examples.navigation.Relocalize] out" [arg: "[examples.navigation.Relocalize]", arg_index: 1, as: r].
+
+"patrol_dispatch body.on" is a process [role: node, type: patrol_step, path: body.on].
+"patrol_dispatch body.on" affects "patrol_dispatch robot".
+"patrol_dispatch body.on" yields "patrol_dispatch body.on out".
+
+"patrol_dispatch body.on out" is an object [role: value, value_kind: intermediate].
+"patrol_dispatch body.on out" can be "examples.navigation.Relocalize" or "examples.navigation.Hold".
+
+"patrol_dispatch body[examples.navigation.Hold]" is a process [role: node, type: hold_action, path: "body[examples.navigation.Hold]"].
+"patrol_dispatch body[examples.navigation.Hold]" yields "patrol_dispatch body[examples.navigation.Hold] out".
+"patrol_dispatch body[examples.navigation.Hold]" occurs if "patrol_dispatch body.on out" is "examples.navigation.Hold", otherwise "patrol_dispatch body[examples.navigation.Hold]" is skipped.
+"patrol_dispatch body[examples.navigation.Hold]" requires "patrol_dispatch body.on out" [arg: hold, arg_index: 0, ref: h].
+
+"patrol_dispatch body[examples.navigation.Hold] out" is an object [role: value, value_kind: intermediate].
+
+"patrol_dispatch body[examples.navigation.Relocalize]" is a process [role: node, type: relocalize_action, path: "body[examples.navigation.Relocalize]"].
+"patrol_dispatch body[examples.navigation.Relocalize]" yields "patrol_dispatch body[examples.navigation.Relocalize] out".
+"patrol_dispatch body[examples.navigation.Relocalize]" occurs if "patrol_dispatch body.on out" is "examples.navigation.Relocalize", otherwise "patrol_dispatch body[examples.navigation.Relocalize]" is skipped.
+"patrol_dispatch body[examples.navigation.Relocalize]" requires "patrol_dispatch body.on out" [arg: hint, arg_index: 0, ref: r].
+
+"patrol_dispatch body[examples.navigation.Relocalize] out" is an object [role: value, value_kind: intermediate].
+
+"patrol_dispatch out" is an object [role: value, value_kind: output].
+
+"patrol_dispatch robot" is an object [role: slot, name: robot, type: patrol].
+
+"patrol_ec" is an object [role: ec, name: patrol_ec, type: TimerEC, rate: 10].
+"patrol_ec" can be stopped or started.
+"patrol_ec" is initially started.
+
+"patrol_ec cycle" is a process [role: ec_cycle].
+"patrol_ec cycle" occurs if "patrol_ec" is started, otherwise "patrol_ec cycle" is skipped.
+"patrol_ec cycle" invokes "dispatch0" [order: 0].
+
+"robot0" is an object [role: container, name: robot0, type: patrol].

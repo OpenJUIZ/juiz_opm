@@ -368,7 +368,7 @@ juiz の注釈は、その要素を書く文の末尾の `[...]` に書く。
 
 | 値の種類 | 鍵 | 書き方 |
 | --- | --- | --- |
-| 1 つの語 | `role`、`id`、`name`、`namespace`、`type`、`datatype`、`value_kind`、`run_on`、`path`、`arg`、`connection`、`connection_name`、`case`、`slot_name`、`reference`、`end`、`status` | atom 1 つ。空白・`,`・`[`・`]`・`{`・`}`・`"` を含むなら引用する |
+| 1 つの語 | `role`、`id`、`name`、`namespace`、`type`、`datatype`、`value_kind`、`run_on`、`path`、`arg`、`connection`、`connection_name`、`case`、`as`、`ref`、`slot_name`、`reference`、`end`、`status` | atom 1 つ。空白・`,`・`[`・`]`・`{`・`}`・`"` を含むなら引用する |
 | 数 | `rate`、`arg_index`、`order` | atom 1 つ(`10`、`0.5`) |
 | 真偽 | `use_memo`、`initial`、`on_update` | `true` / `false` |
 | JSON | `value`、`applied`、`params`、`default` | JSON の値 1 つ(`"COLOR_BGR2GRAY"`、`3`、`[1, 2]`、`{"a": 1}`)。JSON の文字列は JSON の引用であり、OPL の引用ではない |
@@ -391,6 +391,7 @@ metamodel §9.5 の形を OPL で書くと次のとおり(注釈は要点だけ)
 | apply 接続 | `Relocalize requires Integrate Out [arg: hint, arg_index: 0, connection: apply].`(invocation は書かない) |
 | 接続の case | `Hold requires Patrol Out [arg: hold, arg_index: 0, connection: push, case: examples.navigation.Hold].` |
 | run_on | `Relocalize is a process [role: process, name: relocalize0, type: relocalize, run_on: updated].` |
+| Composite の match | `"d body" is a process [role: node, type: match, path: body].` `"d body" requires "d body.on out" [arg: on, arg_index: 0].` `"d body" requires "d body[a.Hold] out" [arg: "[a.Hold]", arg_index: 1, as: h].` `"d body.on out" can be "a.Hold" or "a.Go".` `"d body[a.Hold]" occurs if "d body.on out" is "a.Hold", otherwise "d body[a.Hold]" is skipped.` `"d body[a.Hold]" requires "d body.on out" [arg: hold, arg_index: 0, ref: h].` |
 | p_apply | `Filter requires Filter Code [arg: code, arg_index: 1, applied: "COLOR_BGR2GRAY"].` |
 | 書き込み / readonly の ContainerProcess | `Capture affects Camera.` / `Read Pose requires Arm.` |
 | Topic | `Talker yields Chatter.` `Chatter initiates Listener, which requires Chatter [arg: msg, arg_index: 0].` |

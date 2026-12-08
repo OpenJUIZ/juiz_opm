@@ -91,6 +91,31 @@ pub enum Node {
         name: String,
         default: Option<Json>,
     },
+    /// juiz 0.8.0 and later (composition.md §3.5): choose the expression by the branch of a
+    /// union of records. `on` is a [`Node::Call`].
+    Match {
+        on: Box<Node>,
+        cases: Vec<Case>,
+        default: Option<Box<Node>>,
+    },
+    /// The unwrapped value named by `as` in a case (composition.md §3.5.3).
+    Ref(String),
+}
+
+/// One `cases` entry of a [`Node::Match`].
+#[derive(Debug, Clone, PartialEq)]
+pub struct Case {
+    /// The record's full name; `None` is the `null` branch.
+    pub case: Option<String>,
+    pub as_name: Option<String>,
+    pub then: Node,
+}
+
+impl Case {
+    /// The branch as written in a path (`P[<full name>]`, `P[null]`, composition.md §6).
+    pub fn label(&self) -> &str {
+        self.case.as_deref().unwrap_or("null")
+    }
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -659,11 +684,23 @@ fn order_composites(mut cs: Vec<Composite>) -> Vec<Composite> {
 }
 
 fn node_types(n: &Node, out: &mut Vec<String>) {
-    if let Node::Call { process, args, .. } = n {
-        out.push(process.clone());
-        for (_, a) in args {
-            node_types(a, out);
+    match n {
+        Node::Call { process, args, .. } => {
+            out.push(process.clone());
+            for (_, a) in args {
+                node_types(a, out);
+            }
         }
+        Node::Match { on, cases, default } => {
+            node_types(on, out);
+            for c in cases {
+                node_types(&c.then, out);
+            }
+            if let Some(d) = default {
+                node_types(d, out);
+            }
+        }
+        _ => {}
     }
 }
 
@@ -924,10 +961,68 @@ fn read_composite(v: &Json, what: &str) -> R<Composite> {
     })
 }
 
-fn read_node(v: &Json, what: &str) -> R<Node> {
+pub(crate) fn read_node(v: &Json, what: &str) -> R<Node> {
     let o = as_obj(v, what)?;
     if let Some(c) = o.get("const") {
         return Ok(Node::Const(c.clone()));
+    }
+    if let Some(r) = o.get("ref") {
+        return match r {
+            Json::String(s) => Ok(Node::Ref(s.clone())),
+            _ => Err(format!("{}: `ref` must be a name", what)),
+        };
+    }
+    if let Some(m) = o.get("match") {
+        let mo = as_obj(m, &format!("{}.match", what))?;
+        let on = read_node(
+            mo.get("on")
+                .ok_or_else(|| format!("{}.match: `on` is missing", what))?,
+            &format!("{}.on", what),
+        )?;
+        if !matches!(on, Node::Call { .. }) {
+            return Err(format!("{}.on: must be a process call", what));
+        }
+        let mut cases = Vec::new();
+        for c in as_arr(
+            mo.get("cases")
+                .ok_or_else(|| format!("{}.match: `cases` is missing", what))?,
+            &format!("{}.cases", what),
+        )? {
+            let co = as_obj(c, &format!("{}.cases", what))?;
+            let case = match co.get("case") {
+                Some(Json::Null) => None,
+                Some(Json::String(s)) => Some(s.clone()),
+                _ => {
+                    return Err(format!(
+                        "{}.cases: `case` must be a record's full name or null",
+                        what
+                    ))
+                }
+            };
+            let label = case.clone().unwrap_or_else(|| "null".into());
+            let w = format!("{}[{}]", what, label);
+            cases.push(Case {
+                as_name: opt_str(co, "as", &w)?,
+                then: read_node(
+                    co.get("then")
+                        .ok_or_else(|| format!("{}: `then` is missing", w))?,
+                    &w,
+                )?,
+                case,
+            });
+        }
+        if cases.is_empty() {
+            return Err(format!("{}.match: `cases` is empty", what));
+        }
+        let default = match mo.get("default") {
+            Some(d) => Some(Box::new(read_node(d, &format!("{}[default]", what))?)),
+            None => None,
+        };
+        return Ok(Node::Match {
+            on: Box::new(on),
+            cases,
+            default,
+        });
     }
     if let Some(e) = o.get("expose") {
         return match e {
@@ -960,6 +1055,32 @@ fn write_node(n: &Node) -> Json {
     match n {
         Node::Const(v) => {
             o.insert("const".into(), v.clone());
+        }
+        Node::Ref(r) => {
+            o.insert("ref".into(), r.clone().into());
+        }
+        Node::Match { on, cases, default } => {
+            let mut m = Map::new();
+            m.insert("on".into(), write_node(on));
+            m.insert(
+                "cases".into(),
+                cases
+                    .iter()
+                    .map(|c| {
+                        let mut co = Map::new();
+                        co.insert("case".into(), c.case.clone().map_or(Json::Null, Json::from));
+                        if let Some(a) = &c.as_name {
+                            co.insert("as".into(), a.clone().into());
+                        }
+                        co.insert("then".into(), write_node(&c.then));
+                        Json::Object(co)
+                    })
+                    .collect(),
+            );
+            if let Some(d) = default {
+                m.insert("default".into(), write_node(d));
+            }
+            o.insert("match".into(), Json::Object(m));
         }
         Node::Expose {
             name,
@@ -1314,12 +1435,25 @@ fn write_pose_listener(p: &PoseListener) -> Json {
 /// order in the conf), and without `{expose: x}` for an argument named x with no default (juiz
 /// exposes an argument that is not written under its own name).
 fn canonical_node(n: &mut Node) {
-    if let Node::Call { args, .. } = n {
-        args.retain(|(k, a)| !matches!(a, Node::Expose { name, default: None } if name == k));
-        for (_, a) in args.iter_mut() {
-            canonical_node(a);
+    match n {
+        Node::Call { args, .. } => {
+            args.retain(|(k, a)| !matches!(a, Node::Expose { name, default: None } if name == k));
+            for (_, a) in args.iter_mut() {
+                canonical_node(a);
+            }
+            args.sort_by(|a, b| a.0.cmp(&b.0));
         }
-        args.sort_by(|a, b| a.0.cmp(&b.0));
+        // The cases keep their order (juiz shows them in it, composition.md §3.5.1).
+        Node::Match { on, cases, default } => {
+            canonical_node(on);
+            for c in cases.iter_mut() {
+                canonical_node(&mut c.then);
+            }
+            if let Some(d) = default {
+                canonical_node(d);
+            }
+        }
+        _ => {}
     }
 }
 

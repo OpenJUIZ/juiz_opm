@@ -42,6 +42,7 @@ juiz のモデルを人が読む図の描き方を決める。図は 1 種類で
 - 入力ポートは `juiz:arg_index` の順に上から並べる。引数が増えると楕円は縦に伸び、横幅は名前と引数名で決める(引数名が名前に重ならない幅。[0019](../docs/decisions/0019-label-placement.md))。
 - 入力ポートの丸は、接続・Topic・Pose 通知の線が来ていれば黒、自分だけの V(input)なら白にする。
 - ポートの注記は、丸から細い線でぶら下げる。既定値 `juiz:default` は灰色の `= 値`、`juiz:applied`(p_apply)は茶色の `← 値 (p_apply)`。
+- Composite の match の case の condition は、`on` の value を出力ポートにまとめたときは State を描かないので、線のラベルに `c · <名前空間を除いた case>` と書く。
 - 出力ポートの型は V の `juiz:datatype` から指紋と名前空間を除いたもの(`juiz.Image` なら `Image`、`union { null, a.A, a.B }` なら `union { null, A, B }`)。
 
 ### 3.2 接続

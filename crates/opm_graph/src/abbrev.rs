@@ -1072,6 +1072,18 @@ impl<'v, 'a> Builder<'v, 'a> {
             if let Some(m) = link.modifier {
                 label.push(modifier(m).to_string());
             }
+            // A State of a value drawn as an output port (the case of a match on the value of
+            // `on`, metamodel §9.5) is not drawn: name it.
+            if let (Some(st), true) = (&l.source.state, self.value_at.contains_key(&l.source.thing))
+            {
+                if let Some(st) = self
+                    .model
+                    .thing(&l.source.thing)
+                    .and_then(|x| x.states().iter().find(|t| &t.id == st))
+                {
+                    label.push(format!("· {}", short_type(&st.name)));
+                }
+            }
             if let Some(p) = &link.path {
                 label.push(format!("path {}", p));
             }

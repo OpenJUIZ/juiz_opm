@@ -229,7 +229,10 @@ fn j2(c: &mut Ctx) {
         let mut args: BTreeMap<&str, (HashSet<&str>, Vec<&str>)> = BTreeMap::new();
         for l in c.to(&t.id, LinkKind::Instrument) {
             let src_role = c.role_of(&l.source);
-            if !matches!(src_role, "value" | "topic" | "pose") {
+            // the condition of the case of a match that holds a node is not an argument
+            if !matches!(src_role, "value" | "topic" | "pose")
+                || l.modifier == Some(Modifier::Condition)
+            {
                 continue;
             }
             let Some(arg) = ann(&l.extensions, "arg") else {

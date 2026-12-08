@@ -47,6 +47,7 @@ conf を比べるときの形。`juiz_opm fmt-conf` が書く。juiz が読ん�
    - Process の `run_on` は書いたとおり(`always` も)に書く。`always`・`updated` 以外は誤り(juiz と同じ)。
    - Topic 名とスロットの先は、書く項目のネームスペースからの相対(同じネームスペースなら名前だけ、違えば `/` 始まりの絶対)。
    - `rate` と `translation`・`rotation` の成分は浮動小数(`1.0`)で書く。`translation`・`rotation` は書いてあれば省いた成分を既定値(0、`w` は 1)で埋める。
+   - `match` は `{on, cases, default}` の順で、`cases` は書いた順のまま(juiz はこの順で表示する)。各 case は `{case, as, then}` の順で、null の枝は `case: null`。
    - `expose` は既定値がなければ名前だけ、あれば `{name, default}`。引数と同じ名前で既定値の無い `expose`(`arg: {expose: arg}`)は書かない(juiz は書いてない引数をその名前で公開する)。
 
 ## 4. conf → モデル
@@ -91,7 +92,7 @@ OPM の名前(表示用、OPL の Thing の名前)は次のように作る。`<f
 | `connections` | 送り手の value(output)から受け手への instrument(juiz:connection・juiz:arg・juiz:connection_name・juiz:case)。push なら送り手から受け手への invocation(組ごとに 1 本)。apply と pull は invocation を持たない |
 | `p_apply` | その引数の instrument の 1 本目に juiz:applied。引数に他の源がなければ value(input)を作ってそこから instrument |
 | `ecs` | role ec(State stopped・started、`auto_start` で initial)と role ec_cycle。started から condition の instrument、bind 先へ invocation(juiz:order)。main_loop_ec は自分への invocation、one_shot_ec は ec を started から stopped へ変える effect |
-| `composites` | role composite の Process(juiz:type が型名)と InZoom。steps はノードを深さ優先(引数を先に)で 1 段ずつ。parts は中間の値、const の値、スロット。ノードは role node(juiz:type が子の型名、juiz:path)。`container` はスロットへの effect。公開引数は value(input)で、juiz:name に公開名、juiz:default に既定値 |
+| `composites` | role composite の Process(juiz:type が型名)と InZoom。`match`・`ref` は metamodel.md §9.5 の形([0024](../docs/decisions/0024-composite-match.md))。steps はノードを深さ優先(引数を先に)で 1 段ずつ。parts は中間の値、const の値、スロット。ノードは role node(juiz:type が子の型名、juiz:path)。`container` はスロットへの effect。公開引数は value(input)で、juiz:name に公開名、juiz:default に既定値 |
 | `transforms` | role transform(juiz:translation・juiz:rotation・juiz:writers・params)。System から aggregation、始点・終点の Container へ tagged(tag と juiz:end が source / destination)。別の System の Container は environmental の role container(juiz:id に ID)で、System は持たない |
 | `pose_listeners` | Container が exhibition で持つ role pose の Object(Container ごとに 1 つ)から Process への event の instrument(juiz:arg・juiz:reference・juiz:initial・juiz:on_update) |
 | `subsystems` | role system(juiz:name、juiz:type、params)。System から aggregation |
@@ -131,7 +132,7 @@ metamodel.md §9.6 の J1〜J13 を `juiz_opm check` が検査する。役割の
 3. juiz-OPL(正規形)→ conf → juiz-OPL が同じ文字列。
 4. conf から書いた XML が XSD に通る(CI)。
 
-題材はサンプル 4 リポジトリの conf すべて(60 本。navigation_match は Step 11b、[tests/conf/](../tests/conf/))。各 conf から書いた juiz-OPL を隣に置き、出力が変わったら差分で分かるようにした。juiz の規則の誤りの例は [tests/juiz/invalid/](../tests/juiz/invalid/)(ファイル名の先頭が破る規則)。
+題材はサンプル 4 リポジトリの conf すべて(62 本、[tests/conf/](../tests/conf/))。各 conf から書いた juiz-OPL を隣に置き、出力が変わったら差分で分かるようにした。juiz の規則の誤りの例は [tests/juiz/invalid/](../tests/juiz/invalid/)(ファイル名の先頭が破る規則)。
 
 ## 8. conf だけでは分からないこと
 

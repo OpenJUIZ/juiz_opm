@@ -199,6 +199,8 @@ Thing に付けるもの(metamodel §9.2、§9.3):
 | juiz:connection | 属性 | `push` / `pull` / `apply` |
 | juiz:connection_name | 属性 | 文字列 |
 | juiz:case | 属性 | レコードの完全名 |
+| juiz:as | 属性 | 名前 |
+| juiz:ref | 属性 | 名前 |
 | juiz:applied | 子要素 `<juiz:applied>` | JSON の文字列 |
 | juiz:order | 属性 | 0 以上の整数 |
 | juiz:slot_name | 属性 | スロット名 |

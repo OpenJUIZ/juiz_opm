@@ -284,6 +284,8 @@ juiz の要素になる Thing には役割を付ける。役割のない Thing �
 | juiz:connection_name | 同上 | 0..1 | 文字列 | conf の接続の `name` |
 | juiz:case | 同上 | 0..1 | レコードの完全名 | conf の接続の `case`(juiz 0.7.0 から、juiz の conditional-dataflow.md §10)。送り手の戻り値がレコードの union のとき、その枝の中身だけを流す |
 | juiz:applied | instrument | 0..1 | JSON の値 | conf の `p_apply` で入れる値 |
+| juiz:as | match の node への case の instrument | 0..1 | 名前 | Composite の match の `case` の `as`([0024](../docs/decisions/0024-composite-match.md)) |
+| juiz:ref | node への instrument(源は match の `on` の value) | 0..1 | 名前 | Composite の `ref`。その値が `as` で付けた名前の中身であること |
 | juiz:order | ec_cycle から bind 先への invocation | 1 | 0 からの整数 | `bind` の並び |
 | juiz:slot_name | composite_container からの aggregation | 1 | 文字列 | スロット名 |
 | juiz:reference | pose からの instrument(event) | 0..1 | Container の名前 | pose_listener の基準 |
@@ -306,6 +308,8 @@ juiz の要素になる Thing には役割を付ける。役割のない Thing �
 | System | system から Container・CompositeContainer・Topic・Transform への aggregation、EC への aggregation、Process・ContainerProcess への exhibition。副系は system から system への aggregation | |
 | Composite の型 | process(role composite)の InZoom。steps は node の評価順で、1 段に 1 つ。parts は中の value と slot | 外に見える引数は value(input)、戻り値は value(output) |
 | Composite のノード | node の戻り値は value(intermediate)への result、それを親の node が instrument で受ける。根の node は Composite の value(output)への result | `const` は value(const)からの instrument、`expose` は Composite の value(input)からの instrument |
+| Composite の match | node(juiz:type が `match`、juiz:path が位置 P)。`on` の node(位置 `P.on`)の value(intermediate)を引数 `on`(juiz:arg_index 0)で受け、各 case の値を引数 `[<case>]`(`[null]`、`[default]`)で書いた順に受ける。case の値は then の node の value(intermediate、位置 `P[<case>]`)、value(const)、`ref` なら `on` の value。`on` の value は case ごと(と `default`)に State を持ち、case の中の node は、それを囲むいちばん内側の case の State からの condition の instrument を持つ。steps は `on`、case の順、`default`、match の順 | match の node に juiz:type `match`、case の instrument に juiz:as・juiz:ref |
+| Composite の ref | `on` の value から node への instrument | juiz:ref が名前 |
 | Composite のインスタンス | 普通の process / container_process で、juiz:type が Composite の型名 | 中身は型の InZoom を見る |
 | CompositeContainer | composite_container からスロットの参照先の Container への aggregation | juiz:slot_name |
 | Composite のスロットを使う子 | node から slot への effect か instrument | |
@@ -345,7 +349,7 @@ juiz の要素になる Thing には役割を付ける。役割のない Thing �
 | J6 | topic への result と topic からの instrument(event)は、role が process・container_process の Thing にだけ付く |
 | J7 | ec は State `stopped` と `started` をちょうど持ち、initial はどちらか 1 つ。ec_cycle は ec ごとにちょうど 1 つで、その ec の `started` からの instrument(modifier が condition)をちょうど 1 本持つ。ec_cycle からの invocation の先は自分か process か container_process で、bind 先への juiz:order は 0 から隙間なく並ぶ。juiz:type が main_loop_ec なら自分への invocation があり、one_shot_ec なら自分への invocation はなく、ec を `started` から `stopped` へ変える effect がある。他の型の EC はこの 2 つを縛らない |
 | J8 | juiz の実体(container、composite_container、topic、transform、process、container_process、ec)は、role が system の Object を source とする aggregation か exhibition の target に、ちょうど 1 回なる(composite_container からの aggregation は数えない) |
-| J9 | composite の InZoom の steps は node を 1 段に 1 つずつ並べ、その順は式の木を juiz:arg_index の順に深さ優先でたどった順(composition.md §5.1)と一致する |
+| J9 | composite の InZoom の steps は node を 1 段に 1 つずつ並べ、その順は式の木を juiz:arg_index の順に深さ優先でたどった順(composition.md §5.1)と一致する。match は `on`、case の順、`default` の順にたどる |
 | J10 | process・container_process の juiz:type が composite の型名なら、同じ juiz:type の role composite の Thing がモデルにある |
 | J11 | transform は juiz:end が source と destination の tagged をちょうど 1 本ずつ持ち、両端は container。Transform の木の規則(transformations.md §5.2)を満たす |
 | J12 | pose は container からの exhibition をちょうど 1 本持ち、pose_listener の instrument がなければ現れない |
