@@ -20,7 +20,7 @@
 | 10b-1 | クレートを crates.io に公開できる形にする(cli をライブラリに、publish の workflow) | 済み(0021、0022。0.2.1 を公開) |
 | 10b-2 | juiz 本体の `juiz opl`(公開した juiz_opm に依存) | 済み(OpenJUIZ/juiz#733。0.8.1 の次の版から) |
 | 10c | 公式サイトに skill と `juiz opl` の使い方を載せる | 済み(OpenJUIZ/OpenJUIZ.github.io#140) |
-| 11a | juiz 0.12.0 への追従: apply 接続・接続の case・run_on・名前のない型(`T?`、union)、スナップショットの取り直し | 0023 |
-| 11b | juiz 0.12.0 への追従: Composite の match と ref。済んだら 0.3.0 を公開し、juiz の `juiz opl` の依存を上げる | 0024(11a と同じ PR) |
+| 11a | juiz 0.12.0 への追従: apply 接続・接続の case・run_on・名前のない型(`T?`、union)、スナップショットの取り直し | 0023(#24) |
+| 11b | juiz 0.12.0 への追従: Composite の match と ref。済んだら 0.3.0 を公開し、juiz の `juiz opl` の依存を上げる | 0024(#24、11a と同じ PR)。0.3.0 に版を上げた |
 
 題材づくり(サンプル 4 リポジトリ(spec/opm-mapping.md §7)の conf を手で juiz-OPL に書き起こす)は Step 1〜3 と並行してよい。
