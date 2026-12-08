@@ -26,7 +26,7 @@ juiz が conf を読むのと同じように読み、名前を解決した形で
 - **Topic 名**(juiz の topic_identifier.rs): 書いた Process のネームスペースの下。`/` で始まれば絶対。
 - **CompositeContainer のスロット**は CompositeContainer のネームスペースで、`transforms`・`pose_listeners` の名前は System の既定のネームスペースで解決する。Transform の端が `://` を含む ID なら、別の System の Container として ID のまま持つ。
 - **Process の参照**は `{type_name, name, namespace, container_name}` のほか、ID の文字列、`id`・`identifier` を持つ mapping(ID は解決しない絶対の名前)、`source_process_id`・`destination_process_id` を受ける。ID は `<broker_type>://<broker>/<class>/<ns>/<name>::<type>[:<container>]` と読む。
-- **接続の種類**は `connection_type`(大文字小文字を問わない)。省略は push。古い形の `type` は `connection_type` として読み、警告を出す(今の juiz は `type` を読まない)。
+- **接続の種類**は `connection_type`(大文字小文字を問わない)で、`push`・`pull`・`apply`。省略は push。古い形の `type` は `connection_type` として読み、警告を出す(今の juiz は `type` を読まない)。
 - `auto_start` の省略は偽(juiz の execution_context_holder_factory.rs)。
 
 ## 3. 正規形
@@ -43,7 +43,8 @@ conf を比べるときの形。`juiz_opm fmt-conf` が書く。juiz が読ん�
 3. 項目の中のキーの順は、`type_name`、`name`、`namespace`、`description`、その項目の決まったキー、params の順(Container と CompositeContainer は `processes` を最後)。
 4. 書き方をそろえる:
    - Process の参照は `{type_name, name, namespace, container_name}`。ContainerProcess を指すときは `container_name` を必ず書く。
-   - `connection_type` は `Push` / `Pull`。EC の `auto_start` は常に書く。
+   - `connection_type` は `Push` / `Pull` / `Apply`。接続の `case` は `arg_name` の後に書く。EC の `auto_start` は常に書く。
+   - Process の `run_on` は書いたとおり(`always` も)に書く。`always`・`updated` 以外は誤り(juiz と同じ)。
    - Topic 名とスロットの先は、書く項目のネームスペースからの相対(同じネームスペースなら名前だけ、違えば `/` 始まりの絶対)。
    - `rate` と `translation`・`rotation` の成分は浮動小数(`1.0`)で書く。`translation`・`rotation` は書いてあれば省いた成分を既定値(0、`w` は 1)で埋める。
    - `expose` は既定値がなければ名前だけ、あれば `{name, default}`。引数と同じ名前で既定値の無い `expose`(`arg: {expose: arg}`)は書かない(juiz は書いてない引数をその名前で公開する)。
@@ -87,7 +88,7 @@ OPM の名前(表示用、OPL の Thing の名前)は次のように作る。`<f
 | CompositeContainer | role composite_container。System から aggregation、スロットの先の Container へ aggregation(juiz:slot_name) |
 | `publishes` | Topic(role topic、juiz:name・juiz:namespace)への result。Topic は名前ごとに 1 つで、System から aggregation |
 | `subscribes` | Topic から event の instrument(juiz:arg) |
-| `connections` | 送り手の value(output)から受け手への instrument(juiz:connection・juiz:arg・juiz:connection_name)。push なら送り手から受け手への invocation(組ごとに 1 本) |
+| `connections` | 送り手の value(output)から受け手への instrument(juiz:connection・juiz:arg・juiz:connection_name・juiz:case)。push なら送り手から受け手への invocation(組ごとに 1 本)。apply と pull は invocation を持たない |
 | `p_apply` | その引数の instrument の 1 本目に juiz:applied。引数に他の源がなければ value(input)を作ってそこから instrument |
 | `ecs` | role ec(State stopped・started、`auto_start` で initial)と role ec_cycle。started から condition の instrument、bind 先へ invocation(juiz:order)。main_loop_ec は自分への invocation、one_shot_ec は ec を started から stopped へ変える effect |
 | `composites` | role composite の Process(juiz:type が型名)と InZoom。steps はノードを深さ優先(引数を先に)で 1 段ずつ。parts は中間の値、const の値、スロット。ノードは role node(juiz:type が子の型名、juiz:path)。`container` はスロットへの effect。公開引数は value(input)で、juiz:name に公開名、juiz:default に既定値 |
@@ -130,7 +131,7 @@ metamodel.md §9.6 の J1〜J13 を `juiz_opm check` が検査する。役割の
 3. juiz-OPL(正規形)→ conf → juiz-OPL が同じ文字列。
 4. conf から書いた XML が XSD に通る(CI)。
 
-題材はサンプル 4 リポジトリの conf すべて(56 本、[tests/conf/](../tests/conf/))。各 conf から書いた juiz-OPL を隣に置き、出力が変わったら差分で分かるようにした。juiz の規則の誤りの例は [tests/juiz/invalid/](../tests/juiz/invalid/)(ファイル名の先頭が破る規則)。
+題材はサンプル 4 リポジトリの conf すべて(60 本。navigation_match は Step 11b、[tests/conf/](../tests/conf/))。各 conf から書いた juiz-OPL を隣に置き、出力が変わったら差分で分かるようにした。juiz の規則の誤りの例は [tests/juiz/invalid/](../tests/juiz/invalid/)(ファイル名の先頭が破る規則)。
 
 ## 8. conf だけでは分からないこと
 

@@ -1,0 +1,47 @@
+Model "navigation_action".
+
+"hold0" is a process [role: process, id: core://core/process/hold0::hold_action, name: hold0, type: hold_action, use_memo: false].
+"hold0" yields "hold0 out".
+"hold0" requires "patrol0 out" [arg: hold, arg_index: 0, connection: push, case: examples.navigation.Hold].
+
+"hold0 out" is an object [role: value, datatype: string@sha256:e9e5c1c9e4f6277339d1bcde0733a59bd42f8731f449da6dc13010a916930d48, value_kind: output].
+
+"navigation_action" is an object [role: system, name: navigation_action].
+"navigation_action" consists of "patrol_ec".
+"navigation_action" consists of "robot0".
+"navigation_action" exhibits "hold0".
+"navigation_action" exhibits "patrol0".
+"navigation_action" exhibits "relocalize0".
+
+"patrol0" is a process [role: container_process, id: core://core/container_process/patrol0::patrol_step:robot0, name: patrol0, type: patrol_step, use_memo: false].
+"patrol0" affects "robot0".
+"patrol0" yields "patrol0 out".
+"patrol0" requires "patrol0 dt" [arg: dt, arg_index: 1].
+"patrol0" requires "patrol0 interval" [arg: interval, arg_index: 2].
+"patrol0" requires "patrol0 twist" [arg: twist, arg_index: 0].
+"patrol0" invokes "hold0".
+"patrol0" invokes "relocalize0".
+
+"patrol0 dt" is an object [role: value, value_kind: input, default: 0.1].
+
+"patrol0 interval" is an object [role: value, value_kind: input, default: 1.0].
+
+"patrol0 out" is an object [role: value, datatype: "union { null, examples.navigation.Relocalize, examples.navigation.Hold }@sha256:eb15e31a32ce0c7c04f791f0207b8aa2c890fd451e6eaf97dfa83b51d787113c", value_kind: output].
+
+"patrol0 twist" is an object [role: value, datatype: examples.geometry.Twist2D@sha256:115b9e0f7b27c487a3af04922d19364cc387e3116468e90f22034c4f51a9fe71, value_kind: input, default: {"angular":0.2,"linear":0.5}].
+
+"patrol_ec" is an object [role: ec, id: core://core/execution_context/patrol_ec::TimerEC, name: patrol_ec, type: TimerEC, rate: 10].
+"patrol_ec" can be stopped or started.
+"patrol_ec" is initially started.
+
+"patrol_ec cycle" is a process [role: ec_cycle].
+"patrol_ec cycle" occurs if "patrol_ec" is started, otherwise "patrol_ec cycle" is skipped.
+"patrol_ec cycle" invokes "patrol0" [order: 0].
+
+"relocalize0" is a process [role: process, id: core://core/process/relocalize0::relocalize_action, name: relocalize0, type: relocalize_action, use_memo: false].
+"relocalize0" yields "relocalize0 out".
+"relocalize0" requires "patrol0 out" [arg: hint, arg_index: 0, connection: push, case: examples.navigation.Relocalize].
+
+"relocalize0 out" is an object [role: value, datatype: string@sha256:e9e5c1c9e4f6277339d1bcde0733a59bd42f8731f449da6dc13010a916930d48, value_kind: output].
+
+"robot0" is an object [role: container, id: core://core/container/robot0::patrol, name: robot0, type: patrol].

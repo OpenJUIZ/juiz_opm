@@ -829,7 +829,10 @@ impl Svg {
             }
             _ => (1.2, false),
         };
-        let dash = if dashed {
+        let dash = if e.kind == EdgeKind::Apply {
+            // dotted, as juiz's web UI draws an apply connection
+            r#" stroke-dasharray="2,3""#
+        } else if dashed {
             r#" stroke-dasharray="6,4""#
         } else {
             ""

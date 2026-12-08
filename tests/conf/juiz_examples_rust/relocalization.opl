@@ -1,0 +1,39 @@
+Model "relocalization".
+
+"integrate0" is a process [role: container_process, name: integrate0, type: odometry_integrate].
+"integrate0" affects "odometry0".
+"integrate0" yields "integrate0 out".
+"integrate0" requires "relocalize0 out" [arg: correction, arg_index: 0, connection: apply].
+
+"integrate0 out" is an object [role: value, value_kind: output].
+
+"odom_ec" is an object [role: ec, name: odom_ec, type: TimerEC, rate: 10].
+"odom_ec" can be stopped or started.
+"odom_ec" is initially started.
+
+"odom_ec cycle" is a process [role: ec_cycle].
+"odom_ec cycle" occurs if "odom_ec" is started, otherwise "odom_ec cycle" is skipped.
+"odom_ec cycle" invokes "integrate0" [order: 0].
+
+"odometry0" is an object [role: container, name: odometry0, type: odometry].
+
+"reloc_ec" is an object [role: ec, name: reloc_ec, type: TimerEC, rate: 2].
+"reloc_ec" can be stopped or started.
+"reloc_ec" is initially started.
+
+"reloc_ec cycle" is a process [role: ec_cycle].
+"reloc_ec cycle" occurs if "reloc_ec" is started, otherwise "reloc_ec cycle" is skipped.
+"reloc_ec cycle" invokes "relocalize0" [order: 0].
+
+"relocalization" is an object [role: system, name: relocalization].
+"relocalization" consists of "odom_ec".
+"relocalization" consists of "odometry0".
+"relocalization" consists of "reloc_ec".
+"relocalization" exhibits "integrate0".
+"relocalization" exhibits "relocalize0".
+
+"relocalize0" is a process [role: process, name: relocalize0, type: relocalize, run_on: updated].
+"relocalize0" yields "relocalize0 out".
+"relocalize0" requires "integrate0 out" [arg: hint, arg_index: 0, connection: apply].
+
+"relocalize0 out" is an object [role: value, value_kind: output].

@@ -288,6 +288,8 @@ fn instance(p: &Json) -> Process {
         name: s(p, "name").unwrap_or("").to_string(),
         namespace: s(p, "namespace").unwrap_or("").to_string(),
         use_memo: p.get("use_memo").and_then(Json::as_bool),
+        // juiz writes `run_on` into the profile only when it is `updated`.
+        run_on: s(p, "run_on").map(str::to_string),
         publishes: arr(p, "publishes").filter_map(topic_name).collect(),
         subscribes: p
             .get("subscribes")
@@ -440,11 +442,20 @@ pub fn conf_of_snapshot(snapshot: &Json, name: &str) -> Result<(Conf, Notes), St
             name: None,
             connection_type: match s(c, "connection_type").map(str::to_ascii_lowercase) {
                 Some(t) if t == "pull" => ConnectionType::Pull,
-                _ => ConnectionType::Push,
+                Some(t) if t == "apply" => ConnectionType::Apply,
+                Some(t) if t == "push" => ConnectionType::Push,
+                t => {
+                    notes.warnings.push(format!(
+                        "a connection of type {:?} is not understood: {}",
+                        t, c
+                    ));
+                    continue;
+                }
             },
             source: src,
             destination: dst,
             arg_name: s(c, "arg_name").unwrap_or("").to_string(),
+            case: s(c, "case").map(str::to_string),
         });
     }
 
@@ -525,6 +536,10 @@ pub fn profile_part(conf: &Conf) -> Conf {
         p.p_apply.clear();
         p.description = None;
         p.use_memo = None;
+        // juiz leaves the default `always` out of the profile.
+        if p.run_on.as_deref() == Some("always") {
+            p.run_on = None;
+        }
     }
     c.processes.iter_mut().for_each(process);
     for k in &mut c.containers {

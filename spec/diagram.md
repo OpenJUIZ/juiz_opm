@@ -42,13 +42,13 @@ juiz のモデルを人が読む図の描き方を決める。図は 1 種類で
 - 入力ポートは `juiz:arg_index` の順に上から並べる。引数が増えると楕円は縦に伸び、横幅は名前と引数名で決める(引数名が名前に重ならない幅。[0019](../docs/decisions/0019-label-placement.md))。
 - 入力ポートの丸は、接続・Topic・Pose 通知の線が来ていれば黒、自分だけの V(input)なら白にする。
 - ポートの注記は、丸から細い線でぶら下げる。既定値 `juiz:default` は灰色の `= 値`、`juiz:applied`(p_apply)は茶色の `← 値 (p_apply)`。
-- 出力ポートの型は V の `juiz:datatype` の最後の部分(`juiz.Image` なら `Image`)。
+- 出力ポートの型は V の `juiz:datatype` から指紋と名前空間を除いたもの(`juiz.Image` なら `Image`、`union { null, a.A, a.B }` なら `union { null, A, B }`)。
 
 ### 3.2 接続
 
 | 記号 | まとめるもの | 描く条件 |
 | --- | --- | --- |
-| 出力ポートから入力ポートへの線。push は太線、pull は細線。ラベルは `push (connection_name)` | P1 の V(output)から P2 への instrument(`juiz:connection` のあるもの)と、push なら P1 から P2 への invocation | P1・P2・V が出ていて、instrument が `suppressed_links` にない |
+| 出力ポートから入力ポートへの線。push は太線、pull は細線、apply は細い点線(juiz の管理画面と同じ)。ラベルは `push (connection_name)`、`juiz:case` があれば続けて `case: <名前空間を除いた名前>` | P1 の V(output)から P2 への instrument(`juiz:connection` のあるもの)と、push なら P1 から P2 への invocation | P1・P2・V が出ていて、instrument が `suppressed_links` にない |
 
 ### 3.3 Container
 

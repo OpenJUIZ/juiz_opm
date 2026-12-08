@@ -176,6 +176,31 @@ fn bad_juiz_annotations_in_xml() {
 }
 
 #[test]
+fn juiz_0_6_and_later() {
+    // apply connections, `case` and `run_on` (juiz conditional-dataflow.md §3, §5, §10)
+    let text = r#"
+name: s
+processes:
+  - { type_name: t, name: a, run_on: updated }
+  - { type_name: t, name: b }
+connections:
+  - { connection_type: apply, source: { type_name: t, name: a }, destination: { type_name: t, name: b }, arg_name: x, case: n.A }
+"#;
+    let (opl, notes) = juiz_opm::opl_of_conf(text).unwrap();
+    assert!(notes.warnings.is_empty(), "{:?}", notes.warnings);
+    assert!(opl.contains("run_on: updated"), "{}", opl);
+    assert!(opl.contains("connection: apply, case: n.A]"), "{}", opl);
+    assert!(
+        !opl.contains("invokes"),
+        "an apply connection does not invoke: {}",
+        opl
+    );
+    juiz_opm::round_trip(text).unwrap();
+    let bad = "name: s\nprocesses: [{ type_name: t, name: a, run_on: sometimes }]\n";
+    assert!(juiz_opm::opl_of_conf(bad).is_err());
+}
+
+#[test]
 fn reading_a_conf() {
     // The old connection form (an ID and `type`), an ID in `bind`, and a default namespace.
     let text = r#"

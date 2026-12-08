@@ -179,6 +179,8 @@ pub enum EdgeKind {
     Push,
     /// §3.2 pull, and a value passed between nodes of a Composite.
     Pull,
+    /// §3.2 apply (juiz 0.6.0 and later).
+    Apply,
     /// §3.4.
     EcInvokes,
     /// §3.9.
@@ -257,9 +259,26 @@ fn states(t: &Thing, view: &View) -> Vec<StateSym> {
 }
 
 /// `juiz.Image` → `Image`, `a.B@sha256:...` → `B`.
-fn short_type(t: &str) -> &str {
+/// The type without the fingerprint and namespaces: `robot.geometry.Pose2D?@sha256:…` →
+/// `Pose2D?`, `union { null, a.A, a.B }` → `union { null, A, B }`.
+fn short_type(t: &str) -> String {
     let t = t.split('@').next().unwrap_or(t);
-    t.rsplit('.').next().unwrap_or(t)
+    let mut out = String::new();
+    let mut word = String::new();
+    let flush = |word: &mut String, out: &mut String| {
+        out.push_str(word.rsplit('.').next().unwrap_or(word));
+        word.clear();
+    };
+    for c in t.chars() {
+        if c.is_alphanumeric() || c == '_' || c == '.' {
+            word.push(c);
+        } else {
+            flush(&mut word, &mut out);
+            out.push(c);
+        }
+    }
+    flush(&mut word, &mut out);
+    out
 }
 
 /// A rate in Hz as written: `1` → `1 Hz`.
@@ -374,7 +393,7 @@ impl<'v, 'a> Builder<'v, 'a> {
                         has_value = true;
                         out = Some(
                             juiz(&v.extensions, "datatype")
-                                .map(|d| short_type(d).to_string())
+                                .map(short_type)
                                 .unwrap_or_default(),
                         );
                         st = st
@@ -471,14 +490,22 @@ impl<'v, 'a> Builder<'v, 'a> {
                     if let Some(prod) = self.producer(src).filter(|q| q.source.thing != p.id) {
                         // a connection, or a value passed between nodes (§3.2, §3.8)
                         let conn = juiz(&link.extensions, "connection");
-                        let label = conn.map(|c| match juiz(&link.extensions, "connection_name") {
-                            Some(n) => format!("{} ({})", c, n),
-                            None => c.to_string(),
+                        let label = conn.map(|c| {
+                            let mut l = match juiz(&link.extensions, "connection_name") {
+                                Some(n) => format!("{} ({})", c, n),
+                                None => c.to_string(),
+                            };
+                            // the branch without its namespace, as juiz's web UI writes it
+                            if let Some(k) = juiz(&link.extensions, "case") {
+                                l.push_str(" · case: ");
+                                l.push_str(k.rsplit('.').next().unwrap_or(k));
+                            }
+                            l
                         });
-                        let kind = if conn == Some("push") {
-                            EdgeKind::Push
-                        } else {
-                            EdgeKind::Pull
+                        let kind = match conn {
+                            Some("push") => EdgeKind::Push,
+                            Some("apply") => EdgeKind::Apply,
+                            _ => EdgeKind::Pull,
                         };
                         let from = EndRef::Out(prod.source.thing.clone());
                         self.scene.edges.push(edge(kind, from, label, Head::Arrow));

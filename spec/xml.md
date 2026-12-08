@@ -175,11 +175,12 @@ Thing に付けるもの(metamodel §9.2、§9.3):
 | juiz:name | 属性 | juiz の名前 |
 | juiz:namespace | 属性 | ネームスペース |
 | juiz:type | 属性 | type_name |
-| juiz:datatype | 属性 | juiz の型の書き方(juiz の datatype.md §5)。完全名か、`<完全名>@sha256:<64 桁>` |
+| juiz:datatype | 属性 | juiz の型の書き方(juiz の datatype.md §5)。表示名か、`<表示名>@sha256:<64 桁>`。表示名は名前付き型なら完全名、名前のない型なら JIDL の書き方(`long?`、`union { null, a.A, a.B }`) |
 | juiz:value_kind | 属性 | `output` / `input` / `intermediate` / `const` |
 | juiz:value | 子要素 `<juiz:value>` | JSON の文字列 |
 | juiz:rate | 属性 | 正の数(Hz) |
 | juiz:use_memo | 属性 | 真偽 |
+| juiz:run_on | 属性 | `always` / `updated` |
 | juiz:path | 属性 | 式の木の中の位置 |
 | juiz:translation | 子要素 `<juiz:translation x y z/>` | 省略した成分は 0 |
 | juiz:rotation | 子要素 `<juiz:rotation x y z w/>` | 省略した成分は x・y・z が 0、w が 1 |
@@ -195,8 +196,9 @@ Thing に付けるもの(metamodel §9.2、§9.3):
 | --- | --- | --- |
 | juiz:arg | 属性 | 引数名 |
 | juiz:arg_index | 属性 | 0 以上の整数 |
-| juiz:connection | 属性 | `push` / `pull` |
+| juiz:connection | 属性 | `push` / `pull` / `apply` |
 | juiz:connection_name | 属性 | 文字列 |
+| juiz:case | 属性 | レコードの完全名 |
 | juiz:applied | 子要素 `<juiz:applied>` | JSON の文字列 |
 | juiz:order | 属性 | 0 以上の整数 |
 | juiz:slot_name | 属性 | スロット名 |

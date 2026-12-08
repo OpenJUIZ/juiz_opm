@@ -287,6 +287,7 @@ impl<'a> Reader<'a> {
             namespace: ann(t, "namespace").unwrap_or("").to_string(),
             description: t.description.clone(),
             use_memo: ann(t, "use_memo").map(|v| v == "true"),
+            run_on: ann(t, "run_on").map(str::to_string),
             params: self.params(t),
             ..Default::default()
         };
@@ -504,6 +505,7 @@ impl<'a> Reader<'a> {
             let connection_type = match kind {
                 "push" => ConnectionType::Push,
                 "pull" => ConnectionType::Pull,
+                "apply" => ConnectionType::Apply,
                 k => {
                     self.errors.push(format!("unknown juiz:connection {:?}", k));
                     continue;
@@ -527,6 +529,7 @@ impl<'a> Reader<'a> {
                 source: self.reference(src),
                 destination: self.reference(dst),
                 arg_name: arg.to_string(),
+                case: link_ann(l, "case").map(str::to_string),
             });
         }
         out

@@ -11,7 +11,7 @@ Model "example_container".
 "get0" affects "container0".
 "get0" yields "get0 out".
 
-"get0 out" is an object [role: value, value_kind: output].
+"get0 out" is an object [role: value, datatype: long@sha256:c32c497df6730c97fa07362aa5023f37d49a027ec452360778114cf427965add, value_kind: output].
 
 "increment0" is a process [role: container_process, id: core://core/container_process/increment0::example_container_python_increment:container0, name: increment0, type: example_container_python_increment, use_memo: false].
 "increment0" affects "container0".
@@ -20,4 +20,4 @@ Model "example_container".
 
 "increment0 arg1" is an object [role: value, value_kind: input, default: 1].
 
-"increment0 out" is an object [role: value, value_kind: output].
+"increment0 out" is an object [role: value, datatype: long@sha256:c32c497df6730c97fa07362aa5023f37d49a027ec452360778114cf427965add, value_kind: output].

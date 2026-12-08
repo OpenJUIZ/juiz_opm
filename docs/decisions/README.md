@@ -32,3 +32,4 @@
 | [0020](0020-claude-skill.md) | Claude 用の skill は juiz_opm に置き、リポジトリを Claude Code のプラグインにもする。Step 10 は 10a〜10c に分ける | 採用(案) |
 | [0021](0021-publish-crates.md) | 4 つのクレートを crates.io に公開し、juiz の `juiz opl` はそれに依存する | 採用(案) |
 | [0022](0022-json-key-order.md) | juiz_opm は serde_json の preserve_order を使わない。conf から作る JSON の鍵は符号位置の順にする | 採用(案) |
+| [0023](0023-follow-juiz-0.12.md) | juiz 0.12.0 に追従する。apply 接続・接続の case・run_on・名前のない型を持ち、Composite の match は 11b で決める | 採用(案) |

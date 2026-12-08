@@ -283,6 +283,9 @@ impl<'a> Builder<'a> {
             if let Some(n) = &c.name {
                 attr(&mut l.extensions, "connection_name", n.clone());
             }
+            if let Some(k) = &c.case {
+                attr(&mut l.extensions, "case", k.clone());
+            }
             let lid = l.id.clone();
             self.add_arg(&dst, &c.arg_name, lid);
             if c.connection_type == ConnectionType::Push
@@ -315,6 +318,9 @@ impl<'a> Builder<'a> {
         attr(&mut t.extensions, "type", p.type_name.clone());
         if let Some(b) = p.use_memo {
             attr(&mut t.extensions, "use_memo", b.to_string());
+        }
+        if let Some(r) = &p.run_on {
+            attr(&mut t.extensions, "run_on", r.clone());
         }
         params(t, &p.params);
         t.description = p.description.clone();

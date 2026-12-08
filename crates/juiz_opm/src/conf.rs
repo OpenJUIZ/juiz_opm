@@ -33,6 +33,8 @@ pub struct Process {
     pub namespace: String,
     pub description: Option<String>,
     pub use_memo: Option<bool>,
+    /// `run_on` as written (`always` or `updated`, juiz conditional-dataflow.md §5).
+    pub run_on: Option<String>,
     /// Full topic names.
     pub publishes: Vec<String>,
     /// (argument, full topic name).
@@ -95,6 +97,9 @@ pub enum Node {
 pub enum ConnectionType {
     Push,
     Pull,
+    /// juiz 0.6.0 and later (conditional-dataflow.md §3): binds the argument, does not run the
+    /// destination.
+    Apply,
 }
 
 impl ConnectionType {
@@ -102,6 +107,7 @@ impl ConnectionType {
         match self {
             ConnectionType::Push => "push",
             ConnectionType::Pull => "pull",
+            ConnectionType::Apply => "apply",
         }
     }
 }
@@ -128,6 +134,9 @@ pub struct Connection {
     pub source: ProcessRef,
     pub destination: ProcessRef,
     pub arg_name: String,
+    /// The branch of a union of records that this connection passes on (juiz 0.7.0 and later,
+    /// conditional-dataflow.md §10): the record's full name.
+    pub case: Option<String>,
 }
 
 #[derive(Debug, Clone, PartialEq, Default)]
@@ -658,12 +667,16 @@ fn node_types(n: &Node, out: &mut Vec<String>) {
     }
 }
 
+/// The values of `run_on` (juiz conditional-dataflow.md §5.1).
+pub const RUN_ON: &[&str] = &["always", "updated"];
+
 const PROCESS_KEYS: &[&str] = &[
     "type_name",
     "name",
     "namespace",
     "description",
     "use_memo",
+    "run_on",
     "publishes",
     "subscribes",
     "p_apply",
@@ -675,10 +688,19 @@ fn read_process(o: &Map<String, Json>, ns: String, what: &str) -> R<Process> {
         name: get_str(o, "name", what)?,
         description: opt_str(o, "description", what)?,
         use_memo: opt_bool(o, "use_memo", what)?,
+        run_on: opt_str(o, "run_on", what)?,
         params: rest(o, PROCESS_KEYS),
         namespace: ns,
         ..Default::default()
     };
+    if let Some(r) = &p.run_on {
+        if !RUN_ON.contains(&r.as_str()) {
+            return Err(format!(
+                "{}.run_on: {:?} is neither `always` nor `updated`",
+                what, r
+            ));
+        }
+    }
     if let Some(v) = o.get("publishes") {
         for t in as_arr(v, &format!("{}.publishes", what))? {
             let t = t
@@ -716,6 +738,9 @@ fn write_process(p: &Process, in_container: bool) -> Json {
     }
     if let Some(b) = p.use_memo {
         o.insert("use_memo".into(), b.into());
+    }
+    if let Some(r) = &p.run_on {
+        o.insert("run_on".into(), r.clone().into());
     }
     if !p.publishes.is_empty() {
         o.insert(
@@ -1017,6 +1042,7 @@ fn read_connection(v: &Json, base: &str, what: &str, notes: &mut Notes) -> R<Con
     let connection_type = match ty.to_ascii_lowercase().as_str() {
         "push" => ConnectionType::Push,
         "pull" => ConnectionType::Pull,
+        "apply" => ConnectionType::Apply,
         _ => return Err(format!("{}: unknown connection_type {:?}", what, ty)),
     };
     let end = |key: &str| -> R<ProcessRef> {
@@ -1038,6 +1064,7 @@ fn read_connection(v: &Json, base: &str, what: &str, notes: &mut Notes) -> R<Con
                 | "source_process_id"
                 | "destination_process_id"
                 | "arg_name"
+                | "case"
         ) {
             notes
                 .warnings
@@ -1050,6 +1077,7 @@ fn read_connection(v: &Json, base: &str, what: &str, notes: &mut Notes) -> R<Con
         source: end("source")?,
         destination: end("destination")?,
         arg_name: get_str(o, "arg_name", what)?,
+        case: opt_str(o, "case", what)?,
     })
 }
 
@@ -1076,12 +1104,16 @@ fn write_connection(c: &Connection) -> Json {
         match c.connection_type {
             ConnectionType::Push => "Push",
             ConnectionType::Pull => "Pull",
+            ConnectionType::Apply => "Apply",
         }
         .into(),
     );
     o.insert("source".into(), write_ref(&c.source));
     o.insert("destination".into(), write_ref(&c.destination));
     o.insert("arg_name".into(), c.arg_name.clone().into());
+    if let Some(k) = &c.case {
+        o.insert("case".into(), k.clone().into());
+    }
     Json::Object(o)
 }
 

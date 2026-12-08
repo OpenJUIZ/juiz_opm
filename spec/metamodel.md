@@ -260,11 +260,12 @@ juiz の要素になる Thing には役割を付ける。役割のない Thing �
 | juiz:name | 実体、topic、slot、Composite の value(input) | 1(value では公開名があるとき) | 文字列 | juiz の名前(ネームスペースを含まない)。OPM の name は表示用で、`robot1/arm` のようにネームスペース付きでもよい |
 | juiz:namespace | 実体、topic | 0..1 | 文字列 | ネームスペース。省略は既定(ルート)。conf から作るときは解決した絶対のネームスペース(spec/conf.md §2) |
 | juiz:type | container, process, container_process, composite, node, ec, slot、副系の system | 1 | type_name | 型名。composite では自分の型名(J10 はこれで照らし合わせる)。型は分類リンクではなくこの注釈で持つ([0002](../docs/decisions/0002-open-points.md) の 4)。Anchor は `periodic_anchor` / `static_anchor` |
-| juiz:datatype | value | 0..1 | 型の完全名か、`<完全名>@sha256:<64 桁>`(juiz の datatype.md §5) | juiz.datatype の型。型なしなら省略 |
+| juiz:datatype | value | 0..1 | 型の表示名か、`<表示名>@sha256:<64 桁>`(juiz の datatype.md §5)。名前付き型の表示名は完全名、名前のない型は JIDL の書き方(`long?`、`array<a.B>`、`union { null, a.A, a.B }`) | juiz.datatype の型。型なしなら省略 |
 | juiz:value_kind | value | 1 | `output` / `input` / `intermediate` / `const` | 戻り値、つながっていない引数、Composite の中の値、Composite の定数 |
 | juiz:value | value(value_kind が const のとき) | 1 | JSON の値 | 定数 |
 | juiz:rate | ec, container(Anchor) | 0..1 | 数(Hz) | 周期 |
 | juiz:use_memo | process, container_process | 0..1 | 真偽 | |
+| juiz:run_on | process, container_process | 0..1 | `always` / `updated` | conf の `run_on`(juiz 0.6.0 から、juiz の conditional-dataflow.md §5)。`updated` は、新しい入力が届いた周期だけ EC から動く。省略は書いていない(juiz の既定は `always`)([0023](../docs/decisions/0023-follow-juiz-0.12.md)) |
 | juiz:path | node | 1 | 文字列 | 式の木の中の位置(`body.img` など、composition.md §6) |
 | juiz:translation, juiz:rotation | transform | 0..1 | juiz_std.geometry.Transform の形 | 省略は 0 と回転なし |
 | juiz:writers | transform | * | Container の名前か ID | `set_transform` で書いてよい Container |
@@ -279,8 +280,9 @@ juiz の要素になる Thing には役割を付ける。役割のない Thing �
 | --- | --- | --- | --- | --- |
 | juiz:arg | value・topic・pose から process への instrument | 1 | 引数名 | どの引数に入るか |
 | juiz:arg_index | 同上 | 1 | 0 からの整数 | manifest の引数の並び。Composite の評価順を導くのに使う |
-| juiz:connection | 別の Process の output の value からの instrument | 1 | `push` / `pull` | 接続の種類 |
+| juiz:connection | 別の Process の output の value からの instrument | 1 | `push` / `pull` / `apply` | 接続の種類。`apply` は juiz 0.6.0 から(juiz の conditional-dataflow.md §3)で、送り先の引数に値を入れるだけで送り先を動かさない |
 | juiz:connection_name | 同上 | 0..1 | 文字列 | conf の接続の `name` |
+| juiz:case | 同上 | 0..1 | レコードの完全名 | conf の接続の `case`(juiz 0.7.0 から、juiz の conditional-dataflow.md §10)。送り手の戻り値がレコードの union のとき、その枝の中身だけを流す |
 | juiz:applied | instrument | 0..1 | JSON の値 | conf の `p_apply` で入れる値 |
 | juiz:order | ec_cycle から bind 先への invocation | 1 | 0 からの整数 | `bind` の並び |
 | juiz:slot_name | composite_container からの aggregation | 1 | 文字列 | スロット名 |
@@ -297,6 +299,7 @@ juiz の要素になる Thing には役割を付ける。役割のない Thing �
 | 引数(つながっていない) | 自分だけの value(input)から instrument | juiz:arg、juiz:arg_index |
 | 接続 | 送り手の value(output)から受け手への instrument。送り手と受け手の Process は直接つながない | juiz:connection、juiz:arg |
 | push 接続 | 上に加え、送り手から受け手への invocation | 送り手・受け手の組に push の接続が 1 本以上あるときに限り invocation が 1 本ある |
+| apply 接続 | 接続の instrument だけ。invocation は無い(受け手は自分の EC か pull で動く) | juiz:connection が `apply` |
 | ContainerProcess | 持ち主の Container への effect(書き込み)か instrument(readonly)がちょうど 1 本 | readonly の注釈は持たない(線の種類で分かる) |
 | Topic | publish は topic への result、subscribe は topic からの instrument(modifier が event) | subscribe に juiz:arg |
 | EC | 状態機械とタイマーの組。ec(Object)は State `stopped` と `started` を持ち、`auto_start` が真なら `started`、偽なら `stopped` を initial にする。ec_cycle は `started` の ec を condition の instrument で使い、bind 先を invocation で起こす。main_loop_ec は ec_cycle が自分を invocation で起こす(周期は ec の juiz:rate)。one_shot_ec は ec_cycle が ec を `started` から `stopped` へ変える(effect、1 回で止まる) | ec に juiz:type・juiz:rate、invocation に juiz:order |
@@ -336,7 +339,7 @@ juiz の要素になる Thing には役割を付ける。役割のない Thing �
 | --- | --- |
 | J1 | role が process・container_process の Thing は value(output)への result を、node は value(intermediate)か、根の node なら Composite の value(output)への result を、ちょうど 1 本持つ。value は 2 つ以上の Process から result を受けない |
 | J2 | role が process・container_process・node の Thing の引数ごとに、instrument が 1 本以上ある(源は value、topic、pose)。value(input)からのものは、その引数に他の源がないときだけで、value(input)は 1 本の instrument の源にだけなる。引数名と juiz:arg_index は 1 対 1 で、juiz:arg_index は 0 から隙間なく並ぶ |
-| J3 | juiz:connection は、別の Process の value(output)からの instrument にだけ付き、そのときは必ず付く |
+| J3 | juiz:connection は、別の Process の value(output)からの instrument にだけ付き、そのときは必ず付く。juiz:case は juiz:connection のあるリンクにだけ付く |
 | J4 | 送り手 P1 と受け手 P2 の間の invocation は、P1 の output から P2 への push の接続が 1 本以上あるときに限り、ちょうど 1 本ある |
 | J5 | container_process は、role が container か composite_container の Object への effect か instrument を、ちょうど 1 本持つ(持ち主) |
 | J6 | topic への result と topic からの instrument(event)は、role が process・container_process の Thing にだけ付く |
@@ -366,9 +369,9 @@ conf のキーとの対応:
 | conf のキー | メタモデル |
 | --- | --- |
 | `name` | role system の Object |
-| `processes:` | role process の Thing、`p_apply` は juiz:applied、`publishes` / `subscribes` は topic へのリンク、`use_memo` は juiz:use_memo、それ以外のキーは juiz:params |
+| `processes:` | role process の Thing、`p_apply` は juiz:applied、`publishes` / `subscribes` は topic へのリンク、`use_memo` は juiz:use_memo、`run_on` は juiz:run_on、それ以外のキーは juiz:params |
 | `containers:`、その `processes` | role container の Object と role container_process の Thing、持ち主への effect か instrument。決まったキー以外は juiz:params |
-| `connections:` | instrument(juiz:connection、juiz:arg、juiz:connection_name)と、push なら invocation |
+| `connections:` | instrument(juiz:connection、juiz:arg、juiz:connection_name、juiz:case)と、push なら invocation |
 | `ecs:` | role ec の Object(`auto_start` は initial の State)、role ec_cycle の Process、invocation(juiz:order) |
 | `composites:` | role composite の Thing と InZoom、node・value・slot |
 | `composite_containers:` | role composite_container の Object と aggregation(juiz:slot_name) |
