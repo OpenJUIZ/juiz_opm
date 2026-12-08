@@ -13,7 +13,7 @@ Model "talker_listener".
 "listener0" yields "listener0 out".
 "listener0" requires "talker0 out" [arg: arg1, arg_index: 0, connection: push].
 
-"listener0 out" is an object [role: value, value_kind: output].
+"listener0 out" is an object [role: value, datatype: string@sha256:e9e5c1c9e4f6277339d1bcde0733a59bd42f8731f449da6dc13010a916930d48, value_kind: output].
 
 "talker0" is a process [role: process, id: core://core/process/talker0::talker_python, name: talker0, type: talker_python, use_memo: false].
 "talker0" yields "talker0 out".
@@ -22,7 +22,7 @@ Model "talker_listener".
 
 "talker0 message" is an object [role: value, value_kind: input, default: "Hello, World!"].
 
-"talker0 out" is an object [role: value, value_kind: output].
+"talker0 out" is an object [role: value, datatype: string@sha256:e9e5c1c9e4f6277339d1bcde0733a59bd42f8731f449da6dc13010a916930d48, value_kind: output].
 
 "talker_listener" is an object [role: system, name: talker_listener].
 "talker_listener" consists of "ec0".

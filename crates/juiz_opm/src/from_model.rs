@@ -8,8 +8,8 @@ use opm_opl::names::parse_number;
 use serde_json::{Map, Value as Json};
 
 use crate::conf::{
-    join, Composite, CompositeContainer, Conf, Connection, ConnectionType, Container, Ec, Node,
-    PoseListener, Process, ProcessRef, Subsystem, Transform, ANCHOR_TYPES,
+    join, Case, Composite, CompositeContainer, Conf, Connection, ConnectionType, Container, Ec,
+    Node, PoseListener, Process, ProcessRef, Subsystem, Transform, ANCHOR_TYPES,
 };
 
 /// The conf of a model. Errors are shapes that do not map to a conf.
@@ -287,6 +287,7 @@ impl<'a> Reader<'a> {
             namespace: ann(t, "namespace").unwrap_or("").to_string(),
             description: t.description.clone(),
             use_memo: ann(t, "use_memo").map(|v| v == "true"),
+            run_on: ann(t, "run_on").map(str::to_string),
             params: self.params(t),
             ..Default::default()
         };
@@ -504,6 +505,7 @@ impl<'a> Reader<'a> {
             let connection_type = match kind {
                 "push" => ConnectionType::Push,
                 "pull" => ConnectionType::Pull,
+                "apply" => ConnectionType::Apply,
                 k => {
                     self.errors.push(format!("unknown juiz:connection {:?}", k));
                     continue;
@@ -527,6 +529,7 @@ impl<'a> Reader<'a> {
                 source: self.reference(src),
                 destination: self.reference(dst),
                 arg_name: arg.to_string(),
+                case: link_ann(l, "case").map(str::to_string),
             });
         }
         out
@@ -607,6 +610,74 @@ impl<'a> Reader<'a> {
         })
     }
 
+    /// A match node (metamodel §9.5): `on` and the cases in the order of juiz:arg_index.
+    fn match_node(&mut self, t: &Thing, ins: &[&Link], depth: usize) -> Option<Node> {
+        let mut on = None;
+        let mut cases = Vec::new();
+        let mut default = None;
+        for l in ins {
+            let arg = link_ann(l, "arg").unwrap_or("");
+            let Some(v) = self.thing(&l.source) else {
+                continue;
+            };
+            let value = if let Some(r) = link_ann(l, "ref") {
+                Node::Ref(r.to_string())
+            } else {
+                match ann(v, "value_kind") {
+                    Some("intermediate") => {
+                        let p = self.producer(&v.id)?;
+                        self.node(&p.id.clone(), depth + 1)?
+                    }
+                    Some("const") => match json_of(&v.extensions, "value") {
+                        Ok(Some(x)) => Node::Const(x),
+                        _ => {
+                            self.errors
+                                .push(format!("const {:?} has no juiz:value", v.name));
+                            continue;
+                        }
+                    },
+                    _ => {
+                        self.errors.push(format!(
+                            "{:?} feeds match {:?} but is not a node's value or a const",
+                            v.name, t.name
+                        ));
+                        continue;
+                    }
+                }
+            };
+            if arg == "on" {
+                on = Some(value);
+                continue;
+            }
+            let Some(label) = arg.strip_prefix('[').and_then(|a| a.strip_suffix(']')) else {
+                self.errors.push(format!(
+                    "match {:?} has an argument {:?}, not on or [<case>]",
+                    t.name, arg
+                ));
+                continue;
+            };
+            if label == "default" {
+                default = Some(Box::new(value));
+                continue;
+            }
+            cases.push(Case {
+                case: (label != "null").then(|| label.to_string()),
+                as_name: link_ann(l, "as").map(str::to_string),
+                then: value,
+            });
+        }
+        let Some(on) = on else {
+            self.errors
+                .push(format!("match {:?} has no argument on", t.name));
+            return None;
+        };
+        Some(Node::Match {
+            on: Box::new(on),
+            cases,
+            default,
+        })
+    }
+
     fn node(&mut self, id: &str, depth: usize) -> Option<Node> {
         if depth > 64 {
             self.errors
@@ -614,14 +685,25 @@ impl<'a> Reader<'a> {
             return None;
         }
         let t = self.thing(id)?;
-        let mut ins: Vec<&Link> = self.links_to(id, LinkKind::Instrument).collect();
+        let mut ins: Vec<&Link> = self
+            .links_to(id, LinkKind::Instrument)
+            // the condition of the case that holds the node (metamodel §9.5)
+            .filter(|l| l.modifier != Some(Modifier::Condition))
+            .collect();
         ins.sort_by_key(|l| link_ann(l, "arg_index").and_then(|v| v.parse::<usize>().ok()));
+        if ann(t, "type") == Some("match") {
+            return self.match_node(t, &ins, depth);
+        }
         let mut args = Vec::new();
         for l in ins {
             let arg = link_ann(l, "arg").unwrap_or("").to_string();
             let Some(v) = self.thing(&l.source) else {
                 continue;
             };
+            if let Some(r) = link_ann(l, "ref") {
+                args.push((arg, Node::Ref(r.to_string())));
+                continue;
+            }
             let n = match ann(v, "value_kind") {
                 Some("intermediate") => {
                     let p = self.producer(&v.id)?;

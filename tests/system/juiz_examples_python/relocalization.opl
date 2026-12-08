@@ -1,0 +1,48 @@
+Model "relocalization".
+
+"integrate0" is a process [role: container_process, id: core://core/container_process/integrate0::odometry_python_integrate:odometry0, name: integrate0, type: odometry_python_integrate, use_memo: false].
+"integrate0" affects "odometry0".
+"integrate0" yields "integrate0 out".
+"integrate0" requires "integrate0 dt" [arg: dt, arg_index: 1].
+"integrate0" requires "integrate0 interval" [arg: interval, arg_index: 2].
+"integrate0" requires "integrate0 twist" [arg: twist, arg_index: 0].
+"integrate0" requires "relocalize0 out" [arg: correction, arg_index: 3, connection: apply].
+
+"integrate0 dt" is an object [role: value, value_kind: input, default: 0.1].
+
+"integrate0 interval" is an object [role: value, value_kind: input, default: 1.0].
+
+"integrate0 out" is an object [role: value, datatype: examples.geometry.Pose2D?@sha256:908514637e3f2812b6b5f9bf98008b7fa8d58ef0fea4c17b86257fb7b98c3616, value_kind: output].
+
+"integrate0 twist" is an object [role: value, datatype: examples.geometry.Twist2D@sha256:115b9e0f7b27c487a3af04922d19364cc387e3116468e90f22034c4f51a9fe71, value_kind: input, default: {"angular":0.2,"linear":0.5}].
+
+"odom_ec" is an object [role: ec, id: core://core/execution_context/odom_ec::TimerEC, name: odom_ec, type: TimerEC, rate: 10].
+"odom_ec" can be stopped or started.
+"odom_ec" is initially started.
+
+"odom_ec cycle" is a process [role: ec_cycle].
+"odom_ec cycle" occurs if "odom_ec" is started, otherwise "odom_ec cycle" is skipped.
+"odom_ec cycle" invokes "integrate0" [order: 0].
+
+"odometry0" is an object [role: container, id: core://core/container/odometry0::odometry_python, name: odometry0, type: odometry_python].
+
+"reloc_ec" is an object [role: ec, id: core://core/execution_context/reloc_ec::TimerEC, name: reloc_ec, type: TimerEC, rate: 2].
+"reloc_ec" can be stopped or started.
+"reloc_ec" is initially started.
+
+"reloc_ec cycle" is a process [role: ec_cycle].
+"reloc_ec cycle" occurs if "reloc_ec" is started, otherwise "reloc_ec cycle" is skipped.
+"reloc_ec cycle" invokes "relocalize0" [order: 0].
+
+"relocalization" is an object [role: system, name: relocalization].
+"relocalization" consists of "odom_ec".
+"relocalization" consists of "odometry0".
+"relocalization" consists of "reloc_ec".
+"relocalization" exhibits "integrate0".
+"relocalization" exhibits "relocalize0".
+
+"relocalize0" is a process [role: process, id: core://core/process/relocalize0::relocalize_python, name: relocalize0, type: relocalize_python, use_memo: false, run_on: updated].
+"relocalize0" yields "relocalize0 out".
+"relocalize0" requires "integrate0 out" [arg: hint, arg_index: 0, connection: apply].
+
+"relocalize0 out" is an object [role: value, datatype: examples.geometry.Pose2D@sha256:123b8c15cda217478b331e2133a5de7c5aafb8075d0ca203e8a7e7e50797cf9b, value_kind: output].

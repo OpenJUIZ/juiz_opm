@@ -17,7 +17,7 @@ Model "typed_pose".
 "print0" yields "print0 out".
 "print0" requires "move0 out" [arg: pose, arg_index: 0, connection: push].
 
-"print0 out" is an object [role: value, value_kind: output].
+"print0 out" is an object [role: value, datatype: string@sha256:e9e5c1c9e4f6277339d1bcde0733a59bd42f8731f449da6dc13010a916930d48, value_kind: output].
 
 "twist0" is a process [role: process, id: core://core/process/twist0::twist_python, name: twist0, type: twist_python, use_memo: false].
 "twist0" yields "twist0 out".

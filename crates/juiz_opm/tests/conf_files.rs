@@ -176,6 +176,84 @@ fn bad_juiz_annotations_in_xml() {
 }
 
 #[test]
+fn juiz_0_6_and_later() {
+    // apply connections, `case` and `run_on` (juiz conditional-dataflow.md §3, §5, §10)
+    let text = r#"
+name: s
+processes:
+  - { type_name: t, name: a, run_on: updated }
+  - { type_name: t, name: b }
+connections:
+  - { connection_type: apply, source: { type_name: t, name: a }, destination: { type_name: t, name: b }, arg_name: x, case: n.A }
+"#;
+    let (opl, notes) = juiz_opm::opl_of_conf(text).unwrap();
+    assert!(notes.warnings.is_empty(), "{:?}", notes.warnings);
+    assert!(opl.contains("run_on: updated"), "{}", opl);
+    assert!(opl.contains("connection: apply, case: n.A]"), "{}", opl);
+    assert!(
+        !opl.contains("invokes"),
+        "an apply connection does not invoke: {}",
+        opl
+    );
+    juiz_opm::round_trip(text).unwrap();
+    let bad = "name: s\nprocesses: [{ type_name: t, name: a, run_on: sometimes }]\n";
+    assert!(juiz_opm::opl_of_conf(bad).is_err());
+}
+
+#[test]
+fn composite_match() {
+    // nested matches, `default`, a `null` case, `const` and `ref` as `then`, and a `ref` to the
+    // `as` of an enclosing match (juiz composition.md §3.5)
+    let text = r#"
+name: nested
+composites:
+  - type_name: dispatch
+    containers: { robot: patrol }
+    body:
+      process: log
+      args:
+        msg:
+          match:
+            on: { process: decide, container: robot }
+            cases:
+              - case: a.Relocalize
+                as: r
+                then:
+                  match:
+                    on: { process: check, args: { x: { ref: r } } }
+                    cases:
+                      - case: a.Ok
+                        then: { process: relocalize, args: { hint: { ref: r } } }
+                      - case: null
+                        then: { const: "none" }
+                    default: { ref: r }
+              - case: a.Hold
+                as: h
+                then: { ref: h }
+              - case: null
+                then: { const: null }
+            default: { process: idle, args: { t: { expose: timeout } } }
+"#;
+    juiz_opm::round_trip(text).unwrap();
+    let (opl, _) = juiz_opm::opl_of_conf(text).unwrap();
+    // a case runs on the condition of its State of the value of `on`
+    assert!(
+        opl.contains(r#""dispatch body.msg[a.Relocalize][a.Ok]" occurs if "dispatch body.msg[a.Relocalize].on out" is "a.Ok""#),
+        "{}",
+        opl
+    );
+    assert!(opl.contains(r#"[arg: x, arg_index: 0, ref: r]"#), "{}", opl);
+    assert!(
+        opl.contains(r#"[arg: "[a.Hold]", arg_index: 2, as: h, ref: h]"#),
+        "{}",
+        opl
+    );
+    let (model, _) = juiz_opm::model_of_conf(text).unwrap();
+    let found = juiz_opm::check(&model);
+    assert!(found.is_empty(), "{:?}", found);
+}
+
+#[test]
 fn reading_a_conf() {
     // The old connection form (an ID and `type`), an ID in `bind`, and a default namespace.
     let text = r#"

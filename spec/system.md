@@ -40,7 +40,7 @@ juiz で動いている System を、HTTP の API から読んで juiz-OPL・XML
 | `containers` | `core_store.containers`。持つ ContainerProcess は `container_name` とネームスペースが同じもの。Anchor の `rate` は `anchor.rate` |
 | `composite_containers` | 型名が `composite_container` の Container。`slots` の ID はこの System の Container の名前にする |
 | `composites` | `composition` を持つファクトリ(と Composite の一覧)。`description` はファクトリの説明 |
-| `connections` | 接続の一覧。端が Topic のもの(`publishes`・`subscribes` の配線)は除く |
+| `connections` | 接続の一覧。端が Topic のもの(`publishes`・`subscribes` の配線)は除く。`connection_type` は `Push`・`Pull`・`Apply`(それ以外は警告を出して除く)、`case` はそのまま |
 | `ecs` | `core_store.ecs`。`targets` を `bind` にする。型名が `型:Container` の参照は分けて `container_name` にする |
 | `transforms` | Transform の一覧。端の ID はこの System の Container なら名前、別の System なら ID のまま([conf.md](conf.md) §4.2)。単位の変換(0 と `w = 1`)は書かない |
 | `pose_listeners` | PoseListener の一覧。`initial`・`on_update` は true のときだけ書く |
@@ -53,7 +53,7 @@ juiz で動いている System を、HTTP の API から読んで juiz-OPL・XML
 - `p_apply`(profile には今の値しか出ない)。
 - 接続の名前。
 - `use_memo` は profile に必ず出るが、conf では書かないことが多いので比べない。
-- juiz が埋める既定値: 単位の変換、PoseListener の `initial`・`on_update` の false。
+- juiz が埋める既定値: 単位の変換、PoseListener の `initial`・`on_update` の false、Process の `run_on: always`(juiz は `updated` のときだけ profile に出す)。
 
 ## 4. スナップショット → モデル
 
@@ -91,8 +91,9 @@ J10([metamodel.md](metamodel.md) §9.6)は、Composite の型の一覧が要る�
 
 ## 6. テスト
 
-- `tests/system/<リポジトリ>/<名前>.json` は `tests/conf/<リポジトリ>/<名前>.conf` を動かして取ったスナップショット。juiz_examples_rust の 12 本、juiz_examples_python の 4 本、juiz_examples_cpp と juiz_examples_haskell の 10 本ずつがある。transformations_robot は transformations_map の System(port 8000)と並べて動かして取った。typed_mismatch は juiz が型の不一致で起動を止めるので取れない(サンプルの意図どおり)。packages/talker_listener/app.conf はプラグインを `.juizapp` にまとめてから動かすもので、中身は talker_listener と同じなので取っていない。
-- cpp と haskell のスナップショットは juiz 0.5.0 で取った。cpp は `cmake --build build`、haskell は `./build.sh` でプラグインをビルドしてから動かす。typed_pose は先に `juiz idl -g python -o gen types/geometry.jidl` で Python の型を作っておく。
+- `tests/system/<リポジトリ>/<名前>.json` は `tests/conf/<リポジトリ>/<名前>.conf` を動かして取ったスナップショット。juiz_examples_rust の 15 本、juiz_examples_python の 7 本、juiz_examples_cpp と juiz_examples_haskell の 10 本ずつがある。transformations_robot は transformations_map の System(port 8000)と並べて動かして取った。typed_mismatch は juiz が型の不一致で起動を止めるので取れない(サンプルの意図どおり)。packages/talker_listener/app.conf はプラグインを `.juizapp` にまとめてから動かすもので、中身は talker_listener と同じなので取っていない。
+- rust の transformations_robot 以外と python のスナップショットは juiz 0.12.0 で取り直した([0023](../docs/decisions/0023-follow-juiz-0.12.md))。rust の 10 本は 0.5.0 のときと書き出す OPL が一字一句同じだった。python と rust の typed_pose は、Python の基本型の戻り値に型が付いた(juiz 0.6.1)ので `juiz:datatype` が増えた。python の relocalization・navigation_action は先に `juiz idl -g python -o gen types/navigation.jidl` で型を作り、`gen` を PYTHONPATH に足して動かす。
+- rust の transformations_robot と cpp・haskell のスナップショットは juiz 0.5.0 で取った。cpp は `cmake --build build`、haskell は `./build.sh` でプラグインをビルドしてから動かす。typed_pose は先に `juiz idl -g python -o gen types/geometry.jidl` で Python の型を作っておく。
 - 次を確かめる(`crates/juiz_opm/tests/system_files.rs`):
   1. スナップショットのモデルはコアの規則と J1〜J13(J10 を含む)を破らず、その OPL は隣の `.opl` と同じ(`JUIZ_OPM_BLESS=1` で書き直す)。OPL と XML から書く conf は同じ。
   2. スナップショットから書く conf は、元の conf から §3.2 を除いたものと同じ。

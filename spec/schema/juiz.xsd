@@ -64,6 +64,14 @@
     <xs:restriction base="xs:token">
       <xs:enumeration value="push"/>
       <xs:enumeration value="pull"/>
+      <xs:enumeration value="apply"/>
+    </xs:restriction>
+  </xs:simpleType>
+
+  <xs:simpleType name="RunOn">
+    <xs:restriction base="xs:token">
+      <xs:enumeration value="always"/>
+      <xs:enumeration value="updated"/>
     </xs:restriction>
   </xs:simpleType>
 
@@ -97,10 +105,11 @@
   </xs:simpleType>
 
   <!-- A datatype as juiz writes it (juiz docs/spec/datatype.md §5):
-       full name, optionally with the fingerprint, e.g. robot.geometry.Pose2D@sha256:<64 hex>. -->
+       the display name (the full name of a named type; long?, array<...>, union { ... } for the
+       others), optionally with the fingerprint, e.g. robot.geometry.Pose2D@sha256:<64 hex>. -->
   <xs:simpleType name="Datatype">
     <xs:restriction base="xs:token">
-      <xs:pattern value="[^@\s]+(@sha256:[0-9a-f]{64})?"/>
+      <xs:pattern value="[^@]+(@sha256:[0-9a-f]{64})?"/>
     </xs:restriction>
   </xs:simpleType>
 
@@ -121,6 +130,7 @@
     </xs:simpleType>
   </xs:attribute>
   <xs:attribute name="use_memo" type="xs:boolean"/>
+  <xs:attribute name="run_on" type="juiz:RunOn"/>
   <xs:attribute name="path" type="juiz:Token"/>
   <xs:attribute name="writers" type="juiz:TokenList"/>
 
@@ -134,6 +144,9 @@
   <xs:attribute name="arg_index" type="xs:nonNegativeInteger"/>
   <xs:attribute name="connection" type="juiz:Connection"/>
   <xs:attribute name="connection_name" type="juiz:Token"/>
+  <xs:attribute name="case" type="juiz:Token"/>
+  <xs:attribute name="as" type="juiz:Token"/>
+  <xs:attribute name="ref" type="juiz:Token"/>
   <xs:attribute name="order" type="xs:nonNegativeInteger"/>
   <xs:attribute name="slot_name" type="juiz:Token"/>
   <xs:attribute name="reference" type="juiz:Token"/>

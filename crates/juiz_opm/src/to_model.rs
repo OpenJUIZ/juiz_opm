@@ -283,6 +283,9 @@ impl<'a> Builder<'a> {
             if let Some(n) = &c.name {
                 attr(&mut l.extensions, "connection_name", n.clone());
             }
+            if let Some(k) = &c.case {
+                attr(&mut l.extensions, "case", k.clone());
+            }
             let lid = l.id.clone();
             self.add_arg(&dst, &c.arg_name, lid);
             if c.connection_type == ConnectionType::Push
@@ -315,6 +318,9 @@ impl<'a> Builder<'a> {
         attr(&mut t.extensions, "type", p.type_name.clone());
         if let Some(b) = p.use_memo {
             attr(&mut t.extensions, "use_memo", b.to_string());
+        }
+        if let Some(r) = &p.run_on {
+            attr(&mut t.extensions, "run_on", r.clone());
         }
         params(t, &p.params);
         t.description = p.description.clone();
@@ -682,15 +688,19 @@ impl<'a> Builder<'a> {
         let (out, t) = self.object(&format!("{} out", cname), "value");
         attr(&mut t.extensions, "value_kind", "output");
         let mut parts = Vec::new();
-        self.node(&cname, &c.body, "body", &out, &slots, &mut zoom, &mut parts);
+        let scope = Scope::default();
+        self.node(
+            &cname, &c.body, "body", &out, &scope, &slots, &mut zoom, &mut parts,
+        );
         parts.extend(slots.into_values());
         zoom.parts = parts;
         zoom.id = self.id();
         self.model.in_zooms.push(zoom);
     }
 
-    /// A Call node yielding `out`. Its children are added to the steps first (depth first, the
-    /// arguments before the node: juiz composition.md §5.1).
+    /// A node yielding `out`: a Call, or a match (juiz composition.md §3.5). Its children are
+    /// added to the steps first (depth first, the arguments before the node: composition.md
+    /// §5.1; a match runs `on`, then the cases in their order, then `default`).
     #[allow(clippy::too_many_arguments)]
     fn node(
         &mut self,
@@ -698,6 +708,87 @@ impl<'a> Builder<'a> {
         n: &Node,
         path: &str,
         out: &str,
+        scope: &Scope,
+        slots: &BTreeMap<String, String>,
+        zoom: &mut InZoom,
+        parts: &mut Vec<String>,
+    ) {
+        match n {
+            Node::Call { .. } => self.call(cname, n, path, out, scope, slots, zoom, parts),
+            Node::Match { .. } => self.match_node(cname, n, path, out, scope, slots, zoom, parts),
+            _ => self.errors.push(format!(
+                "composite {}: {} must be a process call or a match",
+                cname, path
+            )),
+        }
+    }
+
+    /// The value an argument (or a case) takes, and the name of a `ref`.
+    #[allow(clippy::too_many_arguments)]
+    fn source(
+        &mut self,
+        cname: &str,
+        a: &Node,
+        apath: &str,
+        scope: &Scope,
+        slots: &BTreeMap<String, String>,
+        zoom: &mut InZoom,
+        parts: &mut Vec<String>,
+    ) -> Option<(String, Option<String>)> {
+        Some(match a {
+            Node::Call { .. } | Node::Match { .. } => {
+                let (v, t) = self.object(&format!("{} {} out", cname, apath), "value");
+                attr(&mut t.extensions, "value_kind", "intermediate");
+                parts.push(v.clone());
+                self.node(cname, a, apath, &v, scope, slots, zoom, parts);
+                (v, None)
+            }
+            Node::Const(x) => {
+                let (v, t) = self.object(&format!("{} {}", cname, apath), "value");
+                attr(&mut t.extensions, "value_kind", "const");
+                json_elem(&mut t.extensions, "value", x);
+                parts.push(v.clone());
+                (v, None)
+            }
+            Node::Expose { name, default } => {
+                let (v, t) = self.object(&format!("{} {}", cname, name), "value");
+                attr(&mut t.extensions, "name", name.clone());
+                attr(&mut t.extensions, "value_kind", "input");
+                if let Some(d) = default {
+                    json_elem(&mut t.extensions, "default", d);
+                }
+                (v, None)
+            }
+            Node::Ref(r) => match scope.refs.iter().rev().find(|(n, _)| n == r) {
+                Some((_, v)) => (v.clone(), Some(r.clone())),
+                None => {
+                    self.errors.push(format!(
+                        "composite {}: {} refers to {:?}, which no enclosing case names",
+                        cname, apath, r
+                    ));
+                    return None;
+                }
+            },
+        })
+    }
+
+    /// A node runs only in the branch of the match that holds it: a condition from the state
+    /// of the branch on the value of `on`.
+    fn branch_condition(&mut self, scope: &Scope, id: &str) {
+        if let Some(st) = &scope.condition {
+            let st = st.clone();
+            self.link(LinkKind::Instrument, &st, id).modifier = Some(Modifier::Condition);
+        }
+    }
+
+    #[allow(clippy::too_many_arguments)]
+    fn call(
+        &mut self,
+        cname: &str,
+        n: &Node,
+        path: &str,
+        out: &str,
+        scope: &Scope,
         slots: &BTreeMap<String, String>,
         zoom: &mut InZoom,
         parts: &mut Vec<String>,
@@ -708,15 +799,12 @@ impl<'a> Builder<'a> {
             args,
         } = n
         else {
-            self.errors.push(format!(
-                "composite {}: the body must be a process call",
-                cname
-            ));
             return;
         };
         let (id, t) = self.process(&format!("{} {}", cname, path), "node");
         attr(&mut t.extensions, "type", process.clone());
         attr(&mut t.extensions, "path", path.to_string());
+        self.branch_condition(scope, &id);
         // With the manifest of the child: its order, and the arguments the conf leaves out are
         // exposed under their own names (juiz composition.md §3).
         let mut args: Vec<(String, Node)> = args.clone();
@@ -741,34 +829,15 @@ impl<'a> Builder<'a> {
         }
         for (k, (arg, a)) in args.iter().enumerate() {
             let apath = format!("{}.{}", path, arg);
-            let src = match a {
-                Node::Call { .. } => {
-                    let (v, t) = self.object(&format!("{} {} out", cname, apath), "value");
-                    attr(&mut t.extensions, "value_kind", "intermediate");
-                    parts.push(v.clone());
-                    self.node(cname, a, &apath, &v, slots, zoom, parts);
-                    v
-                }
-                Node::Const(x) => {
-                    let (v, t) = self.object(&format!("{} {}", cname, apath), "value");
-                    attr(&mut t.extensions, "value_kind", "const");
-                    json_elem(&mut t.extensions, "value", x);
-                    parts.push(v.clone());
-                    v
-                }
-                Node::Expose { name, default } => {
-                    let (v, t) = self.object(&format!("{} {}", cname, name), "value");
-                    attr(&mut t.extensions, "name", name.clone());
-                    attr(&mut t.extensions, "value_kind", "input");
-                    if let Some(d) = default {
-                        json_elem(&mut t.extensions, "default", d);
-                    }
-                    v
-                }
+            let Some((src, r)) = self.source(cname, a, &apath, scope, slots, zoom, parts) else {
+                continue;
             };
             let l = self.link(LinkKind::Instrument, &src, &id);
             attr(&mut l.extensions, "arg", arg.clone());
             attr(&mut l.extensions, "arg_index", k.to_string());
+            if let Some(r) = r {
+                attr(&mut l.extensions, "ref", r);
+            }
         }
         if let Some(slot) = container {
             match slots.get(slot) {
@@ -785,6 +854,94 @@ impl<'a> Builder<'a> {
         self.link(LinkKind::Result, &id, out);
         zoom.steps.push(vec![id]);
     }
+
+    /// A match (spec/metamodel.md §9.5): a node of type `match` that takes the value of `on`
+    /// (argument `on`) and the value of each case (argument `[<case>]`). The value of `on` has a
+    /// State per case (and `default`); the nodes of a case run on the condition of its State.
+    #[allow(clippy::too_many_arguments)]
+    fn match_node(
+        &mut self,
+        cname: &str,
+        n: &Node,
+        path: &str,
+        out: &str,
+        scope: &Scope,
+        slots: &BTreeMap<String, String>,
+        zoom: &mut InZoom,
+        parts: &mut Vec<String>,
+    ) {
+        let Node::Match { on, cases, default } = n else {
+            return;
+        };
+        let on_path = format!("{}.on", path);
+        let (v_on, t) = self.object(&format!("{} {} out", cname, on_path), "value");
+        attr(&mut t.extensions, "value_kind", "intermediate");
+        let mut labels: Vec<(&str, Option<&str>, &Node)> = cases
+            .iter()
+            .map(|c| (c.label(), c.as_name.as_deref(), &c.then))
+            .collect();
+        if let Some(d) = default {
+            labels.push(("default", None, d));
+        }
+        let states: Vec<State> = labels
+            .iter()
+            .enumerate()
+            .map(|(k, (label, ..))| State::new(format!("{}-s{}", v_on, k), *label))
+            .collect();
+        let state_ids: Vec<String> = states.iter().map(|s| s.id.clone()).collect();
+        t.kind = ThingKind::Object { states };
+        parts.push(v_on.clone());
+        self.node(cname, on, &on_path, &v_on, scope, slots, zoom, parts);
+
+        let (id, t) = self.process(&format!("{} {}", cname, path), "node");
+        attr(&mut t.extensions, "type", "match");
+        attr(&mut t.extensions, "path", path.to_string());
+        self.branch_condition(scope, &id);
+        let l = self.link(LinkKind::Instrument, &v_on, &id);
+        attr(&mut l.extensions, "arg", "on");
+        attr(&mut l.extensions, "arg_index", "0");
+        for (k, (label, as_name, then)) in labels.iter().enumerate() {
+            let bpath = format!("{}[{}]", path, label);
+            let mut inner = Scope {
+                refs: scope.refs.clone(),
+                condition: Some(state_ids[k].clone()),
+            };
+            if let Some(a) = as_name {
+                inner.refs.push((a.to_string(), v_on.clone()));
+            }
+            if let Node::Expose { .. } = then {
+                self.errors.push(format!(
+                    "composite {}: {} cannot expose (juiz composition.md §3.5.1)",
+                    cname, bpath
+                ));
+                continue;
+            }
+            let Some((src, r)) = self.source(cname, then, &bpath, &inner, slots, zoom, parts)
+            else {
+                continue;
+            };
+            let l = self.link(LinkKind::Instrument, &src, &id);
+            attr(&mut l.extensions, "arg", format!("[{}]", label));
+            attr(&mut l.extensions, "arg_index", (k + 1).to_string());
+            if let Some(a) = as_name {
+                attr(&mut l.extensions, "as", a.to_string());
+            }
+            if let Some(r) = r {
+                attr(&mut l.extensions, "ref", r);
+            }
+        }
+        self.link(LinkKind::Result, &id, out);
+        zoom.steps.push(vec![id]);
+    }
+}
+
+/// What the nodes inside the cases of matches see (spec/metamodel.md §9.5).
+#[derive(Default, Clone)]
+struct Scope {
+    /// (`as` name, the value of `on` it names), innermost last.
+    refs: Vec<(String, String)>,
+    /// The State of the innermost case that holds the node.
+    condition: Option<String>,
 }
 
 fn params(t: &mut Thing, p: &Map<String, Json>) {

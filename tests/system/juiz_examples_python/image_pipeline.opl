@@ -71,7 +71,7 @@ Model "image_pipeline".
 
 "pipeline0 height" is an object [role: value, value_kind: input, default: 240].
 
-"pipeline0 out" is an object [role: value, value_kind: output].
+"pipeline0 out" is an object [role: value, datatype: double@sha256:730a9a8c611681d7eef442e03c16c70d13bca3eb8b977bb403eaff52176af254, value_kind: output].
 
 "pipeline0 path" is an object [role: value, value_kind: input, default: "images/sample.png"].
 
@@ -83,7 +83,7 @@ Model "image_pipeline".
 "ratio0" yields "ratio0 out".
 "ratio0" requires "binarize0 out" [arg: img, arg_index: 0, connection: pull].
 
-"ratio0 out" is an object [role: value, value_kind: output].
+"ratio0 out" is an object [role: value, datatype: double@sha256:730a9a8c611681d7eef442e03c16c70d13bca3eb8b977bb403eaff52176af254, value_kind: output].
 
 "resize0" is a process [role: process, id: core://core/process/resize0::image_resize_python, name: resize0, type: image_resize_python, use_memo: false].
 "resize0" yields "resize0 out".

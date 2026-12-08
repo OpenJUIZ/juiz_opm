@@ -1,0 +1,914 @@
+{
+  "composites": [],
+  "connections": [
+    {
+      "arg_name": "hint",
+      "case": "examples.navigation.Relocalize",
+      "connection_type": "Push",
+      "destination_process_id": {
+        "broker_name": "core",
+        "broker_type_name": "core",
+        "class_name": "process",
+        "container_name": null,
+        "name": "relocalize0",
+        "namespace": "",
+        "type_name": "relocalize_action_python"
+      },
+      "source_process_id": {
+        "broker_name": "core",
+        "broker_type_name": "core",
+        "class_name": "container_process",
+        "container_name": "robot0",
+        "name": "patrol0",
+        "namespace": "",
+        "type_name": "patrol_python_step:robot0"
+      }
+    },
+    {
+      "arg_name": "hold",
+      "case": "examples.navigation.Hold",
+      "connection_type": "Push",
+      "destination_process_id": {
+        "broker_name": "core",
+        "broker_type_name": "core",
+        "class_name": "process",
+        "container_name": null,
+        "name": "hold0",
+        "namespace": "",
+        "type_name": "hold_action_python"
+      },
+      "source_process_id": {
+        "broker_name": "core",
+        "broker_type_name": "core",
+        "class_name": "container_process",
+        "container_name": "robot0",
+        "name": "patrol0",
+        "namespace": "",
+        "type_name": "patrol_python_step:robot0"
+      }
+    }
+  ],
+  "format": "juiz_opm/system/0",
+  "pose_listeners": [],
+  "system": {
+    "broker_name": "core",
+    "broker_type_name": "core",
+    "class_name": "broker_proxy",
+    "core_store": {
+      "broker_factories": {
+        "http": {
+          "broker_name": "core",
+          "broker_type_name": "core",
+          "class_name": "broker_factory",
+          "identifier": "core://core/broker_factory/http::http",
+          "name": "http",
+          "type_name": "http"
+        },
+        "local": {
+          "broker_name": "core",
+          "broker_type_name": "core",
+          "class_name": "broker_factory",
+          "identifier": "core://core/broker_factory/local::local",
+          "name": "local",
+          "type_name": "local"
+        }
+      },
+      "broker_proxies": [],
+      "brokers": [
+        {
+          "broker_name": "core",
+          "broker_type_name": "core",
+          "description": {
+            "text": ""
+          },
+          "name": "local",
+          "type_name": "local"
+        },
+        {
+          "broker_name": "core",
+          "broker_type_name": "core",
+          "description": {
+            "text": ""
+          },
+          "name": "127.0.0.1:8000",
+          "type_name": "http"
+        }
+      ],
+      "container_factories": [
+        {
+          "__class__": "ContainerFactoryWrapper",
+          "broker_name": "core",
+          "broker_type_name": "core",
+          "class_name": "container_factory",
+          "container_factory": {
+            "arguments": [],
+            "broker_name": "core",
+            "broker_type_name": "core",
+            "class_name": "container_factory",
+            "identifier": "core://core/container_factory/patrol_python::patrol_python",
+            "language": "python",
+            "model": null,
+            "name": "patrol_python",
+            "type_name": "patrol_python"
+          },
+          "identifier": "core://core/container_factory/patrol_python::patrol_python",
+          "language": "python",
+          "name": "patrol_python",
+          "plugin": {
+            "path": "./component/navigation_action_python.py"
+          },
+          "type_name": "patrol_python"
+        }
+      ],
+      "container_process_factories": [
+        {
+          "broker_name": "core",
+          "broker_type_name": "core",
+          "class_name": "container_process_factory",
+          "container_process_factory": {
+            "arguments": [
+              {
+                "default": {
+                  "angular": 0.2,
+                  "linear": 0.5
+                },
+                "description": {
+                  "text": ""
+                },
+                "name": "twist",
+                "schema": {
+                  "avro": {
+                    "doc": "平面上の速度",
+                    "fields": [
+                      {
+                        "default": 0.0,
+                        "doc": "前向きの速さ [m/s]",
+                        "name": "linear",
+                        "type": "double"
+                      },
+                      {
+                        "default": 0.0,
+                        "doc": "回る速さ [rad/s]",
+                        "name": "angular",
+                        "type": "double"
+                      }
+                    ],
+                    "name": "Twist2D",
+                    "namespace": "examples.geometry",
+                    "type": "record"
+                  },
+                  "fingerprint": "sha256:115b9e0f7b27c487a3af04922d19364cc387e3116468e90f22034c4f51a9fe71",
+                  "name": "examples.geometry.Twist2D"
+                },
+                "type_name": "Object"
+              },
+              {
+                "default": 0.1,
+                "description": {
+                  "text": ""
+                },
+                "name": "dt",
+                "type_name": "Float"
+              },
+              {
+                "default": 1.0,
+                "description": {
+                  "text": ""
+                },
+                "name": "interval",
+                "type_name": "Float"
+              }
+            ],
+            "broker_name": "core",
+            "broker_type_name": "core",
+            "class_name": "container_process_factory",
+            "identifier": "core://core/container_process_factory/patrol_python_step::patrol_python_step",
+            "language": "python",
+            "name": "patrol_python_step",
+            "type_name": "patrol_python_step"
+          },
+          "identifier": "core://core/container_process_factory/patrol_python_step::patrol_python_step",
+          "language": "python",
+          "name": "patrol_python_step",
+          "plugin": {
+            "path": "./component/navigation_action_python.py"
+          },
+          "type_name": "patrol_python_step"
+        }
+      ],
+      "container_processes": [
+        {
+          "arguments": [
+            {
+              "default": {
+                "angular": 0.2,
+                "linear": 0.5
+              },
+              "description": {
+                "text": ""
+              },
+              "name": "twist",
+              "schema": {
+                "avro": {
+                  "doc": "平面上の速度",
+                  "fields": [
+                    {
+                      "default": 0.0,
+                      "doc": "前向きの速さ [m/s]",
+                      "name": "linear",
+                      "type": "double"
+                    },
+                    {
+                      "default": 0.0,
+                      "doc": "回る速さ [rad/s]",
+                      "name": "angular",
+                      "type": "double"
+                    }
+                  ],
+                  "name": "Twist2D",
+                  "namespace": "examples.geometry",
+                  "type": "record"
+                },
+                "fingerprint": "sha256:115b9e0f7b27c487a3af04922d19364cc387e3116468e90f22034c4f51a9fe71",
+                "name": "examples.geometry.Twist2D"
+              },
+              "type_name": "Object"
+            },
+            {
+              "default": 0.1,
+              "description": {
+                "text": ""
+              },
+              "name": "dt",
+              "type_name": "Float"
+            },
+            {
+              "default": 1.0,
+              "description": {
+                "text": ""
+              },
+              "name": "interval",
+              "type_name": "Float"
+            }
+          ],
+          "broker_name": "core",
+          "broker_type_name": "core",
+          "class_name": "container_process",
+          "container_name": "robot0",
+          "container_type": "patrol_python",
+          "description": {
+            "text": "1 周期ぶん進み、次にすることを返す。\n障害物が前にいる周期は止まって Hold、1 m 走るごとに Relocalize、ほかの周期は None (値なし)"
+          },
+          "factory": "process_factory",
+          "identifier": "core://core/container_process/patrol0::patrol_python_step:robot0",
+          "language": "python",
+          "last_output_none": true,
+          "name": "patrol0",
+          "namespace": "",
+          "output_schema": {
+            "avro": [
+              "null",
+              {
+                "doc": "自己位置を合わせ直す。hint は今の推定位置",
+                "fields": [
+                  {
+                    "name": "hint",
+                    "type": {
+                      "doc": "平面上の姿勢",
+                      "fields": [
+                        {
+                          "default": {
+                            "x": 0.0,
+                            "y": 0.0
+                          },
+                          "name": "position",
+                          "type": {
+                            "doc": "平面上の点 [m]",
+                            "fields": [
+                              {
+                                "default": 0.0,
+                                "name": "x",
+                                "type": "double"
+                              },
+                              {
+                                "default": 0.0,
+                                "name": "y",
+                                "type": "double"
+                              }
+                            ],
+                            "name": "Point2D",
+                            "namespace": "examples.geometry",
+                            "type": "record"
+                          }
+                        },
+                        {
+                          "default": 0.0,
+                          "doc": "向き [rad]",
+                          "name": "theta",
+                          "type": "double"
+                        },
+                        {
+                          "default": "map",
+                          "doc": "座標系の名前",
+                          "name": "frame_id",
+                          "type": "string"
+                        }
+                      ],
+                      "name": "Pose2D",
+                      "namespace": "examples.geometry",
+                      "type": "record"
+                    }
+                  }
+                ],
+                "name": "Relocalize",
+                "namespace": "examples.navigation",
+                "type": "record"
+              },
+              {
+                "doc": "止まって待つ",
+                "fields": [
+                  {
+                    "default": "",
+                    "name": "reason",
+                    "type": "string"
+                  }
+                ],
+                "name": "Hold",
+                "namespace": "examples.navigation",
+                "type": "record"
+              }
+            ],
+            "fingerprint": "sha256:eb15e31a32ce0c7c04f791f0207b8aa2c890fd451e6eaf97dfa83b51d787113c",
+            "name": "union { null, examples.navigation.Relocalize, examples.navigation.Hold }"
+          },
+          "outputs": {
+            "default_value": "",
+            "enum_type": "Primitive",
+            "type_name": "Object"
+          },
+          "publishes": [],
+          "subscribes": {},
+          "type_name": "patrol_python_step",
+          "use_memo": false
+        }
+      ],
+      "containers": [
+        {
+          "args": {},
+          "arguments": [],
+          "class_name": "container",
+          "description": {
+            "text": "巡回するロボット"
+          },
+          "factory": "container_factory",
+          "identifier": "core://core/container/robot0::patrol_python",
+          "language": "python",
+          "model": null,
+          "name": "robot0",
+          "namespace": "",
+          "parent_name": null,
+          "parent_type_name": null,
+          "processes": [
+            {
+              "arguments": [
+                {
+                  "default": {
+                    "angular": 0.2,
+                    "linear": 0.5
+                  },
+                  "description": {
+                    "text": ""
+                  },
+                  "name": "twist",
+                  "schema": {
+                    "avro": {
+                      "doc": "平面上の速度",
+                      "fields": [
+                        {
+                          "default": 0.0,
+                          "doc": "前向きの速さ [m/s]",
+                          "name": "linear",
+                          "type": "double"
+                        },
+                        {
+                          "default": 0.0,
+                          "doc": "回る速さ [rad/s]",
+                          "name": "angular",
+                          "type": "double"
+                        }
+                      ],
+                      "name": "Twist2D",
+                      "namespace": "examples.geometry",
+                      "type": "record"
+                    },
+                    "fingerprint": "sha256:115b9e0f7b27c487a3af04922d19364cc387e3116468e90f22034c4f51a9fe71",
+                    "name": "examples.geometry.Twist2D"
+                  },
+                  "type_name": "Object"
+                },
+                {
+                  "default": 0.1,
+                  "description": {
+                    "text": ""
+                  },
+                  "name": "dt",
+                  "type_name": "Float"
+                },
+                {
+                  "default": 1.0,
+                  "description": {
+                    "text": ""
+                  },
+                  "name": "interval",
+                  "type_name": "Float"
+                }
+              ],
+              "broker_name": "core",
+              "broker_type_name": "core",
+              "class_name": "container_process",
+              "container_name": "robot0",
+              "container_type": "patrol_python",
+              "description": {
+                "text": "1 周期ぶん進み、次にすることを返す。\n障害物が前にいる周期は止まって Hold、1 m 走るごとに Relocalize、ほかの周期は None (値なし)"
+              },
+              "factory": "process_factory",
+              "identifier": "core://core/container_process/patrol0::patrol_python_step:robot0",
+              "language": "python",
+              "last_output_none": true,
+              "name": "patrol0",
+              "namespace": "",
+              "output_schema": {
+                "avro": [
+                  "null",
+                  {
+                    "doc": "自己位置を合わせ直す。hint は今の推定位置",
+                    "fields": [
+                      {
+                        "name": "hint",
+                        "type": {
+                          "doc": "平面上の姿勢",
+                          "fields": [
+                            {
+                              "default": {
+                                "x": 0.0,
+                                "y": 0.0
+                              },
+                              "name": "position",
+                              "type": {
+                                "doc": "平面上の点 [m]",
+                                "fields": [
+                                  {
+                                    "default": 0.0,
+                                    "name": "x",
+                                    "type": "double"
+                                  },
+                                  {
+                                    "default": 0.0,
+                                    "name": "y",
+                                    "type": "double"
+                                  }
+                                ],
+                                "name": "Point2D",
+                                "namespace": "examples.geometry",
+                                "type": "record"
+                              }
+                            },
+                            {
+                              "default": 0.0,
+                              "doc": "向き [rad]",
+                              "name": "theta",
+                              "type": "double"
+                            },
+                            {
+                              "default": "map",
+                              "doc": "座標系の名前",
+                              "name": "frame_id",
+                              "type": "string"
+                            }
+                          ],
+                          "name": "Pose2D",
+                          "namespace": "examples.geometry",
+                          "type": "record"
+                        }
+                      }
+                    ],
+                    "name": "Relocalize",
+                    "namespace": "examples.navigation",
+                    "type": "record"
+                  },
+                  {
+                    "doc": "止まって待つ",
+                    "fields": [
+                      {
+                        "default": "",
+                        "name": "reason",
+                        "type": "string"
+                      }
+                    ],
+                    "name": "Hold",
+                    "namespace": "examples.navigation",
+                    "type": "record"
+                  }
+                ],
+                "fingerprint": "sha256:eb15e31a32ce0c7c04f791f0207b8aa2c890fd451e6eaf97dfa83b51d787113c",
+                "name": "union { null, examples.navigation.Relocalize, examples.navigation.Hold }"
+              },
+              "outputs": {
+                "default_value": "",
+                "enum_type": "Primitive",
+                "type_name": "Object"
+              },
+              "publishes": [],
+              "subscribes": {},
+              "type_name": "patrol_python_step",
+              "use_memo": false
+            }
+          ],
+          "type_name": "patrol_python"
+        }
+      ],
+      "ec_factories": {
+        "TimerEC": {
+          "broker_name": "core",
+          "broker_type_name": "core",
+          "class_name": "execution_context_factory",
+          "identifier": "core://core/execution_context_factory/TimerEC::TimerEC",
+          "name": "TimerEC",
+          "type_name": "TimerEC"
+        },
+        "main_loop_ec": {
+          "broker_name": "core",
+          "broker_type_name": "core",
+          "class_name": "execution_context_factory",
+          "identifier": "core://core/execution_context_factory/main_loop_ec::main_loop_ec",
+          "name": "main_loop_ec",
+          "type_name": "main_loop_ec"
+        }
+      },
+      "ecs": {
+        "core://core/execution_context/patrol_ec::TimerEC": {
+          "auto_start": true,
+          "broker_name": "core",
+          "broker_type_name": "core",
+          "class_name": "execution_context",
+          "identifier": "core://core/execution_context/patrol_ec::TimerEC",
+          "name": "patrol_ec",
+          "namespace": "",
+          "rate": 10.0,
+          "state": "STARTED",
+          "targets": [
+            {
+              "broker_name": "core",
+              "broker_type_name": "core",
+              "class_name": "container_process",
+              "container_name": "robot0",
+              "name": "patrol0",
+              "namespace": "",
+              "type_name": "patrol_python_step:robot0"
+            }
+          ],
+          "type_name": "TimerEC"
+        }
+      },
+      "process_factories": [
+        {
+          "broker_name": "core",
+          "broker_type_name": "core",
+          "class_name": "process_factory",
+          "given_process_factory": {
+            "arguments": [
+              {
+                "default": {
+                  "reason": ""
+                },
+                "description": {
+                  "text": ""
+                },
+                "name": "hold",
+                "schema": {
+                  "avro": {
+                    "doc": "止まって待つ",
+                    "fields": [
+                      {
+                        "default": "",
+                        "name": "reason",
+                        "type": "string"
+                      }
+                    ],
+                    "name": "Hold",
+                    "namespace": "examples.navigation",
+                    "type": "record"
+                  },
+                  "fingerprint": "sha256:16d271666bc77b023a273bb2b217468f576b126ad24e09fb54b66ab31d20acc0",
+                  "name": "examples.navigation.Hold"
+                },
+                "type_name": "Object"
+              }
+            ],
+            "broker_name": "core",
+            "broker_type_name": "core",
+            "class_name": "process_factory",
+            "identifier": "core://core/process_factory/hold_action_python::hold_action_python",
+            "language": "python",
+            "name": "hold_action_python",
+            "type_name": "hold_action_python"
+          },
+          "identifier": "core://core/process_factory/hold_action_python::hold_action_python",
+          "language": "python",
+          "name": "hold_action_python",
+          "plugin": {
+            "path": "./component/navigation_action_python.py"
+          },
+          "type_name": "hold_action_python"
+        },
+        {
+          "broker_name": "core",
+          "broker_type_name": "core",
+          "class_name": "process_factory",
+          "given_process_factory": {
+            "arguments": [
+              {
+                "default": {
+                  "hint": {
+                    "frame_id": "map",
+                    "position": {
+                      "x": 0.0,
+                      "y": 0.0
+                    },
+                    "theta": 0.0
+                  }
+                },
+                "description": {
+                  "text": ""
+                },
+                "name": "hint",
+                "schema": {
+                  "avro": {
+                    "doc": "自己位置を合わせ直す。hint は今の推定位置",
+                    "fields": [
+                      {
+                        "name": "hint",
+                        "type": {
+                          "doc": "平面上の姿勢",
+                          "fields": [
+                            {
+                              "default": {
+                                "x": 0.0,
+                                "y": 0.0
+                              },
+                              "name": "position",
+                              "type": {
+                                "doc": "平面上の点 [m]",
+                                "fields": [
+                                  {
+                                    "default": 0.0,
+                                    "name": "x",
+                                    "type": "double"
+                                  },
+                                  {
+                                    "default": 0.0,
+                                    "name": "y",
+                                    "type": "double"
+                                  }
+                                ],
+                                "name": "Point2D",
+                                "namespace": "examples.geometry",
+                                "type": "record"
+                              }
+                            },
+                            {
+                              "default": 0.0,
+                              "doc": "向き [rad]",
+                              "name": "theta",
+                              "type": "double"
+                            },
+                            {
+                              "default": "map",
+                              "doc": "座標系の名前",
+                              "name": "frame_id",
+                              "type": "string"
+                            }
+                          ],
+                          "name": "Pose2D",
+                          "namespace": "examples.geometry",
+                          "type": "record"
+                        }
+                      }
+                    ],
+                    "name": "Relocalize",
+                    "namespace": "examples.navigation",
+                    "type": "record"
+                  },
+                  "fingerprint": "sha256:7362a0e3f1b1b1572b2523584ee7d987c911d3b8cdac5231b7f3587e1f398564",
+                  "name": "examples.navigation.Relocalize"
+                },
+                "type_name": "Object"
+              }
+            ],
+            "broker_name": "core",
+            "broker_type_name": "core",
+            "class_name": "process_factory",
+            "identifier": "core://core/process_factory/relocalize_action_python::relocalize_action_python",
+            "language": "python",
+            "name": "relocalize_action_python",
+            "type_name": "relocalize_action_python"
+          },
+          "identifier": "core://core/process_factory/relocalize_action_python::relocalize_action_python",
+          "language": "python",
+          "name": "relocalize_action_python",
+          "plugin": {
+            "path": "./component/navigation_action_python.py"
+          },
+          "type_name": "relocalize_action_python"
+        }
+      ],
+      "processes": [
+        {
+          "arguments": [
+            {
+              "default": {
+                "hint": {
+                  "frame_id": "map",
+                  "position": {
+                    "x": 0.0,
+                    "y": 0.0
+                  },
+                  "theta": 0.0
+                }
+              },
+              "description": {
+                "text": ""
+              },
+              "name": "hint",
+              "schema": {
+                "avro": {
+                  "doc": "自己位置を合わせ直す。hint は今の推定位置",
+                  "fields": [
+                    {
+                      "name": "hint",
+                      "type": {
+                        "doc": "平面上の姿勢",
+                        "fields": [
+                          {
+                            "default": {
+                              "x": 0.0,
+                              "y": 0.0
+                            },
+                            "name": "position",
+                            "type": {
+                              "doc": "平面上の点 [m]",
+                              "fields": [
+                                {
+                                  "default": 0.0,
+                                  "name": "x",
+                                  "type": "double"
+                                },
+                                {
+                                  "default": 0.0,
+                                  "name": "y",
+                                  "type": "double"
+                                }
+                              ],
+                              "name": "Point2D",
+                              "namespace": "examples.geometry",
+                              "type": "record"
+                            }
+                          },
+                          {
+                            "default": 0.0,
+                            "doc": "向き [rad]",
+                            "name": "theta",
+                            "type": "double"
+                          },
+                          {
+                            "default": "map",
+                            "doc": "座標系の名前",
+                            "name": "frame_id",
+                            "type": "string"
+                          }
+                        ],
+                        "name": "Pose2D",
+                        "namespace": "examples.geometry",
+                        "type": "record"
+                      }
+                    }
+                  ],
+                  "name": "Relocalize",
+                  "namespace": "examples.navigation",
+                  "type": "record"
+                },
+                "fingerprint": "sha256:7362a0e3f1b1b1572b2523584ee7d987c911d3b8cdac5231b7f3587e1f398564",
+                "name": "examples.navigation.Relocalize"
+              },
+              "type_name": "Object"
+            }
+          ],
+          "broker_name": "core",
+          "broker_type_name": "core",
+          "class_name": "process",
+          "container_name": null,
+          "container_type": null,
+          "description": {
+            "text": "Relocalize のときだけ動く (case: examples.navigation.Relocalize の接続の先)。\n引数は union ではなく、包みを外した Relocalize のレコード"
+          },
+          "factory": "process_factory",
+          "identifier": "core://core/process/relocalize0::relocalize_action_python",
+          "language": "python",
+          "name": "relocalize0",
+          "namespace": "",
+          "output_schema": {
+            "avro": "string",
+            "fingerprint": "sha256:e9e5c1c9e4f6277339d1bcde0733a59bd42f8731f449da6dc13010a916930d48",
+            "name": "string"
+          },
+          "outputs": {
+            "default_value": "",
+            "enum_type": "Primitive",
+            "type_name": "String"
+          },
+          "publishes": [],
+          "subscribes": {},
+          "type_name": "relocalize_action_python",
+          "use_memo": false
+        },
+        {
+          "arguments": [
+            {
+              "default": {
+                "reason": ""
+              },
+              "description": {
+                "text": ""
+              },
+              "name": "hold",
+              "schema": {
+                "avro": {
+                  "doc": "止まって待つ",
+                  "fields": [
+                    {
+                      "default": "",
+                      "name": "reason",
+                      "type": "string"
+                    }
+                  ],
+                  "name": "Hold",
+                  "namespace": "examples.navigation",
+                  "type": "record"
+                },
+                "fingerprint": "sha256:16d271666bc77b023a273bb2b217468f576b126ad24e09fb54b66ab31d20acc0",
+                "name": "examples.navigation.Hold"
+              },
+              "type_name": "Object"
+            }
+          ],
+          "broker_name": "core",
+          "broker_type_name": "core",
+          "class_name": "process",
+          "container_name": null,
+          "container_type": null,
+          "description": {
+            "text": "Hold のときだけ動く (case: examples.navigation.Hold の接続の先)"
+          },
+          "factory": "process_factory",
+          "identifier": "core://core/process/hold0::hold_action_python",
+          "language": "python",
+          "name": "hold0",
+          "namespace": "",
+          "output_schema": {
+            "avro": "string",
+            "fingerprint": "sha256:e9e5c1c9e4f6277339d1bcde0733a59bd42f8731f449da6dc13010a916930d48",
+            "name": "string"
+          },
+          "outputs": {
+            "default_value": "",
+            "enum_type": "Primitive",
+            "type_name": "String"
+          },
+          "publishes": [],
+          "subscribes": {},
+          "type_name": "hold_action_python",
+          "use_memo": false
+        }
+      ],
+      "topics": []
+    },
+    "identifier": "core://core/broker_proxy/core::core",
+    "mastersystem": [],
+    "name": "core",
+    "subsystems": [],
+    "system_store": {
+      "broker_factories": [
+        "http",
+        "local"
+      ],
+      "broker_proxies": [],
+      "brokers": [
+        "local",
+        "http"
+      ],
+      "uuid": "6328b7d7-de01-4de1-9956-2c1f90af93a6"
+    },
+    "type_name": "core"
+  },
+  "transforms": []
+}

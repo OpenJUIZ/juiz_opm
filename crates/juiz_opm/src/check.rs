@@ -229,7 +229,10 @@ fn j2(c: &mut Ctx) {
         let mut args: BTreeMap<&str, (HashSet<&str>, Vec<&str>)> = BTreeMap::new();
         for l in c.to(&t.id, LinkKind::Instrument) {
             let src_role = c.role_of(&l.source);
-            if !matches!(src_role, "value" | "topic" | "pose") {
+            // the condition of the case of a match that holds a node is not an argument
+            if !matches!(src_role, "value" | "topic" | "pose")
+                || l.modifier == Some(Modifier::Condition)
+            {
                 continue;
             }
             let Some(arg) = ann(&l.extensions, "arg") else {
@@ -322,22 +325,28 @@ fn producer<'a>(c: &Ctx<'a>, value: &'a str) -> Option<&'a Thing> {
         .filter(|p| CALLABLE.contains(&role(p)))
 }
 
+/// The values of juiz:connection (metamodel §9.4).
+const CONNECTIONS: &[&str] = &["push", "pull", "apply"];
+
 fn j3(c: &mut Ctx) {
     for l in c.links().collect::<Vec<_>>() {
+        let has = ann(&l.extensions, "connection");
+        if ann(&l.extensions, "case").is_some() && has.is_none() {
+            c.err(3, &l.id, "juiz:case is only on a connection".to_string());
+        }
         if l.kind != LinkKind::Instrument {
             continue;
         }
-        let has = ann(&l.extensions, "connection");
         let between = c
             .thing(&l.source)
             .is_some_and(|v| role(v) == "value" && value_kind(v) == "output")
             && producer(c, &l.source).is_some_and(|p| p.id != l.target)
             && CALLABLE.contains(&c.role_of(&l.target));
         match (has, between) {
-            (Some(k), true) if k != "push" && k != "pull" => c.err(
+            (Some(k), true) if !CONNECTIONS.contains(&k) => c.err(
                 3,
                 &l.id,
-                format!("juiz:connection is {:?}, not push or pull", k),
+                format!("juiz:connection is {:?}, not push, pull or apply", k),
             ),
             (Some(_), false) => c.err(
                 3,
@@ -841,7 +850,8 @@ fn annotations(c: &mut Ctx) {
         let allowed: &[(&str, &[&str])] = &[
             ("role", ROLES),
             ("value_kind", &["output", "input", "intermediate", "const"]),
-            ("connection", &["push", "pull"]),
+            ("connection", CONNECTIONS),
+            ("run_on", crate::conf::RUN_ON),
             ("end", &["source", "destination"]),
             (
                 "status",
@@ -881,20 +891,26 @@ fn annotations(c: &mut Ctx) {
     }
 }
 
-/// juiz datatype.md §5: a full name (`juiz_std.geometry.Pose`), optionally `@sha256:` and 64
-/// lower-case hex digits.
+/// juiz datatype.md §5: a display name, optionally `@sha256:` and 64 lower-case hex digits. The
+/// display name of a named type is its full name (`juiz_std.geometry.Pose`); an unnamed type is
+/// written as in JIDL (`long?`, `array<robot.Pose2D>`, `union { null, a.A, a.B }`, §5.2).
 fn is_datatype(v: &str) -> bool {
     let (name, hash) = match v.split_once('@') {
         Some((n, h)) => (n, Some(h)),
         None => (v, None),
     };
-    let name_ok = !name.is_empty()
-        && name.split('.').all(|part| {
+    let full_name = |n: &str| {
+        n.split('.').all(|part| {
             part.chars()
                 .next()
                 .is_some_and(|c| c.is_ascii_alphabetic() || c == '_')
                 && part.chars().all(|c| c.is_ascii_alphanumeric() || c == '_')
-        });
+        })
+    };
+    let unnamed = |n: &str| {
+        n.contains(['?', '<', '>', '{', '}']) && n.trim() == n && !n.contains(['\n', '\r', '\t'])
+    };
+    let name_ok = !name.is_empty() && (full_name(name) || unnamed(name));
     let hash_ok = hash.is_none_or(|h| {
         h.strip_prefix("sha256:").is_some_and(|x| {
             x.len() == 64
@@ -903,4 +919,27 @@ fn is_datatype(v: &str) -> bool {
         })
     });
     name_ok && hash_ok
+}
+
+#[cfg(test)]
+mod tests {
+    use super::is_datatype;
+
+    #[test]
+    fn datatypes() {
+        let h = "@sha256:908514637e3f2812b6b5f9bf98008b7fa8d58ef0fea4c17b86257fb7b98c3616";
+        for ok in [
+            "juiz.Image",
+            "long",
+            "examples.geometry.Pose2D?",
+            "array<robot.Pose2D>",
+            "union { null, a.A, a.B }",
+        ] {
+            assert!(is_datatype(ok), "{}", ok);
+            assert!(is_datatype(&format!("{}{}", ok, h)), "{}", ok);
+        }
+        for bad in ["", "juiz.Image@crc:1234", "1abc", " long?", "a b"] {
+            assert!(!is_datatype(bad), "{:?}", bad);
+        }
+    }
 }

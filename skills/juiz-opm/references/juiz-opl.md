@@ -37,6 +37,9 @@
 | つながっていない引数 | `"p" requires "p a" [arg: a, arg_index: 0].` `"p a" is an object [role: value, value_kind: input].`(既定値が分かれば `default: 1`) |
 | push 接続 | `"q" requires "p out" [arg: a, arg_index: 0, connection: push].` と `"p" invokes "q".`(両方要る) |
 | pull 接続 | `"q" requires "p out" [arg: a, arg_index: 0, connection: pull].`(invocation は書かない) |
+| apply 接続(juiz 0.6.0 から) | `"q" requires "p out" [arg: a, arg_index: 0, connection: apply].`(invocation は書かない。q は動かさず引数に値を入れるだけ) |
+| 接続の case(juiz 0.7.0 から) | `[..., connection: push, case: examples.navigation.Hold]`(p の戻り値がレコードの union のとき、その枝だけ流す) |
+| run_on(juiz 0.6.0 から) | `"q" is a process [role: process, ..., run_on: updated].`(新しい入力が届いた周期だけ動く) |
 | p_apply | 引数の instrument に `applied: <JSON の値>`(`applied: "COLOR_BGR2GRAY"`、`applied: 3`) |
 | Container | `"c" is a physical object [role: container, name: c, type: <型名>].`(物理でなければ `an object`。conf の決まったキー以外は `params: {"device":0}`) |
 | ContainerProcess | `"cp" is a process [role: container_process, name: cp, type: <型名>].` に、書き込みなら `"cp" affects "c".`、readonly なら `"cp" requires "c".`。戻り値は Process と同じ |
@@ -48,13 +51,13 @@
 | Transform | `"t" is an object [role: transform, name: t, translation: 0.1 0 0.5].` `"t" source "base" [end: source].` `"t" destination "arm" [end: destination].` |
 | 実装状況 | 宣言かリンクの `[...]` の最後に `status: planned` / `in_progress` / `merged` / `defect` / `released`(省略は released)と `refs: juiz#123 juiz#456` |
 
-Composite(式の木)と pose_listener の形は長いので、`from-conf` の出力か、juiz_opm の [tests/conf/](https://github.com/OpenJUIZ/juiz_opm/tree/main/tests/conf) の `*.opl`(サンプル 4 リポジトリの conf から作ったもの)を手本にする。
+Composite(式の木)と pose_listener の形は長いので、`from-conf` の出力か、juiz_opm の [tests/conf/](https://github.com/OpenJUIZ/juiz_opm/tree/main/tests/conf) の `*.opl`(サンプル 4 リポジトリの conf から作ったもの)を手本にする。Composite の match(juiz 0.8.0 から)は navigation_match.opl が手本(match は `type: match` の node、case は `on` の value の State と condition で表す)。
 
 ## 注釈の鍵
 
-Thing に付ける: `role`、`id`(juiz の ID)、`name`、`namespace`、`type`、`datatype`、`value_kind`(`output` / `input` / `intermediate` / `const`)、`value`、`rate`、`use_memo`、`path`、`translation`、`rotation`、`writers`、`params`、`default`、`status`、`refs`。
+Thing に付ける: `role`、`id`(juiz の ID)、`name`、`namespace`、`type`、`datatype`、`value_kind`(`output` / `input` / `intermediate` / `const`)、`value`、`rate`、`use_memo`、`run_on`、`path`、`translation`、`rotation`、`writers`、`params`、`default`、`status`、`refs`。
 
-リンクに付ける: `arg`、`arg_index`、`connection`(`push` / `pull`)、`connection_name`、`applied`、`order`、`slot_name`、`reference`、`initial`、`on_update`、`end`、`status`、`refs`。
+リンクに付ける: `arg`、`arg_index`、`connection`(`push` / `pull` / `apply`)、`connection_name`、`case`、`as`、`ref`、`applied`、`order`、`slot_name`、`reference`、`initial`、`on_update`、`end`、`status`、`refs`。
 
 値の書き方: 語は空白や `,` `[` `]` `{` `}` `"` を含むなら引用する。`params`・`default`・`applied`・`value` は JSON の値 1 つ。`refs`・`writers` は空白区切りの並び。
 

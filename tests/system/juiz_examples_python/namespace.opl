@@ -25,7 +25,7 @@ Model "namespace_example".
 "robot1/listener0" yields "robot1/listener0 out".
 "robot1/chatter" initiates "robot1/listener0", which requires "robot1/chatter" [arg: arg1, arg_index: 0].
 
-"robot1/listener0 out" is an object [role: value, value_kind: output].
+"robot1/listener0 out" is an object [role: value, datatype: string@sha256:e9e5c1c9e4f6277339d1bcde0733a59bd42f8731f449da6dc13010a916930d48, value_kind: output].
 
 "robot1/talker0" is a process [role: process, id: core://core/process/robot1/talker0::talker_python, name: talker0, namespace: robot1, type: talker_python, use_memo: false].
 "robot1/talker0" yields "robot1/chatter".
@@ -34,7 +34,7 @@ Model "namespace_example".
 
 "robot1/talker0 message" is an object [role: value, value_kind: input, default: "Hello, World!"].
 
-"robot1/talker0 out" is an object [role: value, value_kind: output].
+"robot1/talker0 out" is an object [role: value, datatype: string@sha256:e9e5c1c9e4f6277339d1bcde0733a59bd42f8731f449da6dc13010a916930d48, value_kind: output].
 
 "robot2/chatter" is an object [role: topic, name: chatter, namespace: robot2].
 
@@ -42,7 +42,7 @@ Model "namespace_example".
 "robot2/listener0" yields "robot2/listener0 out".
 "robot2/chatter" initiates "robot2/listener0", which requires "robot2/chatter" [arg: arg1, arg_index: 0].
 
-"robot2/listener0 out" is an object [role: value, value_kind: output].
+"robot2/listener0 out" is an object [role: value, datatype: string@sha256:e9e5c1c9e4f6277339d1bcde0733a59bd42f8731f449da6dc13010a916930d48, value_kind: output].
 
 "robot2/talker0" is a process [role: process, id: core://core/process/robot2/talker0::talker_python, name: talker0, namespace: robot2, type: talker_python, use_memo: false].
 "robot2/talker0" yields "robot2/chatter".
@@ -51,4 +51,4 @@ Model "namespace_example".
 
 "robot2/talker0 message" is an object [role: value, value_kind: input, default: "Hello, World!"].
 
-"robot2/talker0 out" is an object [role: value, value_kind: output].
+"robot2/talker0 out" is an object [role: value, datatype: string@sha256:e9e5c1c9e4f6277339d1bcde0733a59bd42f8731f449da6dc13010a916930d48, value_kind: output].

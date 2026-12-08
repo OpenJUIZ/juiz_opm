@@ -1,0 +1,967 @@
+{
+  "composites": [],
+  "connections": [
+    {
+      "arg_name": "hint",
+      "connection_type": "Apply",
+      "destination_process_id": {
+        "broker_name": "core",
+        "broker_type_name": "core",
+        "class_name": "process",
+        "container_name": null,
+        "name": "relocalize0",
+        "namespace": "",
+        "type_name": "relocalize"
+      },
+      "source_process_id": {
+        "broker_name": "core",
+        "broker_type_name": "core",
+        "class_name": "container_process",
+        "container_name": "odometry0",
+        "name": "integrate0",
+        "namespace": "",
+        "type_name": "odometry_integrate:odometry0"
+      }
+    },
+    {
+      "arg_name": "correction",
+      "connection_type": "Apply",
+      "destination_process_id": {
+        "broker_name": "core",
+        "broker_type_name": "core",
+        "class_name": "container_process",
+        "container_name": "odometry0",
+        "name": "integrate0",
+        "namespace": "",
+        "type_name": "odometry_integrate:odometry0"
+      },
+      "source_process_id": {
+        "broker_name": "core",
+        "broker_type_name": "core",
+        "class_name": "process",
+        "container_name": null,
+        "name": "relocalize0",
+        "namespace": "",
+        "type_name": "relocalize"
+      }
+    }
+  ],
+  "format": "juiz_opm/system/0",
+  "pose_listeners": [],
+  "system": {
+    "broker_name": "core",
+    "broker_type_name": "core",
+    "class_name": "broker_proxy",
+    "core_store": {
+      "broker_factories": {
+        "http": {
+          "broker_name": "core",
+          "broker_type_name": "core",
+          "class_name": "broker_factory",
+          "identifier": "core://core/broker_factory/http::http",
+          "name": "http",
+          "type_name": "http"
+        },
+        "local": {
+          "broker_name": "core",
+          "broker_type_name": "core",
+          "class_name": "broker_factory",
+          "identifier": "core://core/broker_factory/local::local",
+          "name": "local",
+          "type_name": "local"
+        }
+      },
+      "broker_proxies": [],
+      "brokers": [
+        {
+          "broker_name": "core",
+          "broker_type_name": "core",
+          "description": {
+            "text": ""
+          },
+          "name": "127.0.0.1:8000",
+          "type_name": "http"
+        },
+        {
+          "broker_name": "core",
+          "broker_type_name": "core",
+          "description": {
+            "text": ""
+          },
+          "name": "local",
+          "type_name": "local"
+        }
+      ],
+      "container_factories": [
+        {
+          "__class__": "ContainerFactoryWrapper",
+          "broker_name": "core",
+          "broker_type_name": "core",
+          "class_name": "container_factory",
+          "container_factory": {
+            "arguments": [],
+            "broker_name": "core",
+            "broker_type_name": "core",
+            "class_name": "container_factory",
+            "identifier": "core://core/container_factory/odometry::odometry",
+            "language": "rust",
+            "model": null,
+            "name": "odometry",
+            "type_name": "odometry"
+          },
+          "identifier": "core://core/container_factory/odometry::odometry",
+          "language": "rust",
+          "name": "odometry",
+          "plugin": {
+            "abi": "c",
+            "path": "./target/debug/librelocalization.so"
+          },
+          "type_name": "odometry"
+        }
+      ],
+      "container_process_factories": [
+        {
+          "broker_name": "core",
+          "broker_type_name": "core",
+          "class_name": "container_process_factory",
+          "container_process_factory": {
+            "arguments": [
+              {
+                "default": {
+                  "angular": 0.2,
+                  "linear": 0.5
+                },
+                "description": {
+                  "text": "Default description for argument twist"
+                },
+                "name": "twist",
+                "schema": {
+                  "avro": {
+                    "doc": "平面上の速度",
+                    "fields": [
+                      {
+                        "default": 0.0,
+                        "doc": "前向きの速さ [m/s]",
+                        "name": "linear",
+                        "type": "double"
+                      },
+                      {
+                        "default": 0.0,
+                        "doc": "回る速さ [rad/s]",
+                        "name": "angular",
+                        "type": "double"
+                      }
+                    ],
+                    "name": "Twist2D",
+                    "namespace": "examples.geometry",
+                    "type": "record"
+                  },
+                  "fingerprint": "sha256:115b9e0f7b27c487a3af04922d19364cc387e3116468e90f22034c4f51a9fe71",
+                  "name": "examples.geometry.Twist2D"
+                },
+                "type_name": "Object"
+              },
+              {
+                "default": 0.1,
+                "description": {
+                  "text": "Default description for argument dt"
+                },
+                "name": "dt",
+                "type_name": "Float"
+              },
+              {
+                "default": 1.0,
+                "description": {
+                  "text": "Default description for argument interval"
+                },
+                "name": "interval",
+                "type_name": "Float"
+              },
+              {
+                "default": null,
+                "description": {
+                  "text": "Default description for argument correction"
+                },
+                "name": "correction",
+                "schema": {
+                  "avro": [
+                    "null",
+                    {
+                      "doc": "平面上の姿勢",
+                      "fields": [
+                        {
+                          "default": {
+                            "x": 0.0,
+                            "y": 0.0
+                          },
+                          "name": "position",
+                          "type": {
+                            "doc": "平面上の点 [m]",
+                            "fields": [
+                              {
+                                "default": 0.0,
+                                "name": "x",
+                                "type": "double"
+                              },
+                              {
+                                "default": 0.0,
+                                "name": "y",
+                                "type": "double"
+                              }
+                            ],
+                            "name": "Point2D",
+                            "namespace": "examples.geometry",
+                            "type": "record"
+                          }
+                        },
+                        {
+                          "default": 0.0,
+                          "doc": "向き [rad]",
+                          "name": "theta",
+                          "type": "double"
+                        },
+                        {
+                          "default": "map",
+                          "doc": "座標系の名前",
+                          "name": "frame_id",
+                          "type": "string"
+                        }
+                      ],
+                      "name": "Pose2D",
+                      "namespace": "examples.geometry",
+                      "type": "record"
+                    }
+                  ],
+                  "fingerprint": "sha256:908514637e3f2812b6b5f9bf98008b7fa8d58ef0fea4c17b86257fb7b98c3616",
+                  "name": "examples.geometry.Pose2D?"
+                },
+                "type_name": "Object"
+              }
+            ],
+            "broker_name": "core",
+            "broker_type_name": "core",
+            "class_name": "container_process_factory",
+            "identifier": "core://core/container_process_factory/odometry_integrate::odometry_integrate",
+            "language": "rust",
+            "name": "odometry_integrate",
+            "type_name": "odometry_integrate"
+          },
+          "identifier": "core://core/container_process_factory/odometry_integrate::odometry_integrate",
+          "language": "rust",
+          "name": "odometry_integrate",
+          "plugin": {
+            "abi": "c",
+            "path": "./target/debug/librelocalization.so"
+          },
+          "type_name": "odometry_integrate"
+        }
+      ],
+      "container_processes": [
+        {
+          "arguments": [
+            {
+              "default": {
+                "angular": 0.2,
+                "linear": 0.5
+              },
+              "description": {
+                "text": "Default description for argument twist"
+              },
+              "name": "twist",
+              "schema": {
+                "avro": {
+                  "doc": "平面上の速度",
+                  "fields": [
+                    {
+                      "default": 0.0,
+                      "doc": "前向きの速さ [m/s]",
+                      "name": "linear",
+                      "type": "double"
+                    },
+                    {
+                      "default": 0.0,
+                      "doc": "回る速さ [rad/s]",
+                      "name": "angular",
+                      "type": "double"
+                    }
+                  ],
+                  "name": "Twist2D",
+                  "namespace": "examples.geometry",
+                  "type": "record"
+                },
+                "fingerprint": "sha256:115b9e0f7b27c487a3af04922d19364cc387e3116468e90f22034c4f51a9fe71",
+                "name": "examples.geometry.Twist2D"
+              },
+              "type_name": "Object"
+            },
+            {
+              "default": 0.1,
+              "description": {
+                "text": "Default description for argument dt"
+              },
+              "name": "dt",
+              "type_name": "Float"
+            },
+            {
+              "default": 1.0,
+              "description": {
+                "text": "Default description for argument interval"
+              },
+              "name": "interval",
+              "type_name": "Float"
+            },
+            {
+              "default": null,
+              "description": {
+                "text": "Default description for argument correction"
+              },
+              "name": "correction",
+              "schema": {
+                "avro": [
+                  "null",
+                  {
+                    "doc": "平面上の姿勢",
+                    "fields": [
+                      {
+                        "default": {
+                          "x": 0.0,
+                          "y": 0.0
+                        },
+                        "name": "position",
+                        "type": {
+                          "doc": "平面上の点 [m]",
+                          "fields": [
+                            {
+                              "default": 0.0,
+                              "name": "x",
+                              "type": "double"
+                            },
+                            {
+                              "default": 0.0,
+                              "name": "y",
+                              "type": "double"
+                            }
+                          ],
+                          "name": "Point2D",
+                          "namespace": "examples.geometry",
+                          "type": "record"
+                        }
+                      },
+                      {
+                        "default": 0.0,
+                        "doc": "向き [rad]",
+                        "name": "theta",
+                        "type": "double"
+                      },
+                      {
+                        "default": "map",
+                        "doc": "座標系の名前",
+                        "name": "frame_id",
+                        "type": "string"
+                      }
+                    ],
+                    "name": "Pose2D",
+                    "namespace": "examples.geometry",
+                    "type": "record"
+                  }
+                ],
+                "fingerprint": "sha256:908514637e3f2812b6b5f9bf98008b7fa8d58ef0fea4c17b86257fb7b98c3616",
+                "name": "examples.geometry.Pose2D?"
+              },
+              "type_name": "Object"
+            }
+          ],
+          "broker_name": "core",
+          "broker_type_name": "core",
+          "class_name": "container_process",
+          "container_name": "odometry0",
+          "container_type": "odometry",
+          "description": {
+            "text": "Integrates the twist. Returns a hint pose every interval meters, otherwise none."
+          },
+          "factory": "process_factory",
+          "identifier": "core://core/container_process/integrate0::odometry_integrate:odometry0",
+          "language": "rust",
+          "last_output_none": true,
+          "name": "integrate0",
+          "namespace": "",
+          "output_schema": {
+            "avro": [
+              "null",
+              {
+                "doc": "平面上の姿勢",
+                "fields": [
+                  {
+                    "default": {
+                      "x": 0.0,
+                      "y": 0.0
+                    },
+                    "name": "position",
+                    "type": {
+                      "doc": "平面上の点 [m]",
+                      "fields": [
+                        {
+                          "default": 0.0,
+                          "name": "x",
+                          "type": "double"
+                        },
+                        {
+                          "default": 0.0,
+                          "name": "y",
+                          "type": "double"
+                        }
+                      ],
+                      "name": "Point2D",
+                      "namespace": "examples.geometry",
+                      "type": "record"
+                    }
+                  },
+                  {
+                    "default": 0.0,
+                    "doc": "向き [rad]",
+                    "name": "theta",
+                    "type": "double"
+                  },
+                  {
+                    "default": "map",
+                    "doc": "座標系の名前",
+                    "name": "frame_id",
+                    "type": "string"
+                  }
+                ],
+                "name": "Pose2D",
+                "namespace": "examples.geometry",
+                "type": "record"
+              }
+            ],
+            "fingerprint": "sha256:908514637e3f2812b6b5f9bf98008b7fa8d58ef0fea4c17b86257fb7b98c3616",
+            "name": "examples.geometry.Pose2D?"
+          },
+          "outputs": {
+            "default_value": null,
+            "enum_type": "Primitive",
+            "type_name": "Object"
+          },
+          "publishes": [],
+          "subscribes": {},
+          "type_name": "odometry_integrate",
+          "use_memo": false
+        }
+      ],
+      "containers": [
+        {
+          "args": {},
+          "arguments": [],
+          "class_name": "container",
+          "description": {
+            "text": "Default description of Container(odometry)"
+          },
+          "factory": "odometry_factory",
+          "identifier": "core://core/container/odometry0::odometry",
+          "language": "rust",
+          "model": null,
+          "name": "odometry0",
+          "namespace": "",
+          "parent_name": null,
+          "parent_type_name": null,
+          "processes": [
+            {
+              "arguments": [
+                {
+                  "default": {
+                    "angular": 0.2,
+                    "linear": 0.5
+                  },
+                  "description": {
+                    "text": "Default description for argument twist"
+                  },
+                  "name": "twist",
+                  "schema": {
+                    "avro": {
+                      "doc": "平面上の速度",
+                      "fields": [
+                        {
+                          "default": 0.0,
+                          "doc": "前向きの速さ [m/s]",
+                          "name": "linear",
+                          "type": "double"
+                        },
+                        {
+                          "default": 0.0,
+                          "doc": "回る速さ [rad/s]",
+                          "name": "angular",
+                          "type": "double"
+                        }
+                      ],
+                      "name": "Twist2D",
+                      "namespace": "examples.geometry",
+                      "type": "record"
+                    },
+                    "fingerprint": "sha256:115b9e0f7b27c487a3af04922d19364cc387e3116468e90f22034c4f51a9fe71",
+                    "name": "examples.geometry.Twist2D"
+                  },
+                  "type_name": "Object"
+                },
+                {
+                  "default": 0.1,
+                  "description": {
+                    "text": "Default description for argument dt"
+                  },
+                  "name": "dt",
+                  "type_name": "Float"
+                },
+                {
+                  "default": 1.0,
+                  "description": {
+                    "text": "Default description for argument interval"
+                  },
+                  "name": "interval",
+                  "type_name": "Float"
+                },
+                {
+                  "default": null,
+                  "description": {
+                    "text": "Default description for argument correction"
+                  },
+                  "name": "correction",
+                  "schema": {
+                    "avro": [
+                      "null",
+                      {
+                        "doc": "平面上の姿勢",
+                        "fields": [
+                          {
+                            "default": {
+                              "x": 0.0,
+                              "y": 0.0
+                            },
+                            "name": "position",
+                            "type": {
+                              "doc": "平面上の点 [m]",
+                              "fields": [
+                                {
+                                  "default": 0.0,
+                                  "name": "x",
+                                  "type": "double"
+                                },
+                                {
+                                  "default": 0.0,
+                                  "name": "y",
+                                  "type": "double"
+                                }
+                              ],
+                              "name": "Point2D",
+                              "namespace": "examples.geometry",
+                              "type": "record"
+                            }
+                          },
+                          {
+                            "default": 0.0,
+                            "doc": "向き [rad]",
+                            "name": "theta",
+                            "type": "double"
+                          },
+                          {
+                            "default": "map",
+                            "doc": "座標系の名前",
+                            "name": "frame_id",
+                            "type": "string"
+                          }
+                        ],
+                        "name": "Pose2D",
+                        "namespace": "examples.geometry",
+                        "type": "record"
+                      }
+                    ],
+                    "fingerprint": "sha256:908514637e3f2812b6b5f9bf98008b7fa8d58ef0fea4c17b86257fb7b98c3616",
+                    "name": "examples.geometry.Pose2D?"
+                  },
+                  "type_name": "Object"
+                }
+              ],
+              "broker_name": "core",
+              "broker_type_name": "core",
+              "class_name": "container_process",
+              "container_name": "odometry0",
+              "container_type": "odometry",
+              "description": {
+                "text": "Integrates the twist. Returns a hint pose every interval meters, otherwise none."
+              },
+              "factory": "process_factory",
+              "identifier": "core://core/container_process/integrate0::odometry_integrate:odometry0",
+              "language": "rust",
+              "last_output_none": true,
+              "name": "integrate0",
+              "namespace": "",
+              "output_schema": {
+                "avro": [
+                  "null",
+                  {
+                    "doc": "平面上の姿勢",
+                    "fields": [
+                      {
+                        "default": {
+                          "x": 0.0,
+                          "y": 0.0
+                        },
+                        "name": "position",
+                        "type": {
+                          "doc": "平面上の点 [m]",
+                          "fields": [
+                            {
+                              "default": 0.0,
+                              "name": "x",
+                              "type": "double"
+                            },
+                            {
+                              "default": 0.0,
+                              "name": "y",
+                              "type": "double"
+                            }
+                          ],
+                          "name": "Point2D",
+                          "namespace": "examples.geometry",
+                          "type": "record"
+                        }
+                      },
+                      {
+                        "default": 0.0,
+                        "doc": "向き [rad]",
+                        "name": "theta",
+                        "type": "double"
+                      },
+                      {
+                        "default": "map",
+                        "doc": "座標系の名前",
+                        "name": "frame_id",
+                        "type": "string"
+                      }
+                    ],
+                    "name": "Pose2D",
+                    "namespace": "examples.geometry",
+                    "type": "record"
+                  }
+                ],
+                "fingerprint": "sha256:908514637e3f2812b6b5f9bf98008b7fa8d58ef0fea4c17b86257fb7b98c3616",
+                "name": "examples.geometry.Pose2D?"
+              },
+              "outputs": {
+                "default_value": null,
+                "enum_type": "Primitive",
+                "type_name": "Object"
+              },
+              "publishes": [],
+              "subscribes": {},
+              "type_name": "odometry_integrate",
+              "use_memo": false
+            }
+          ],
+          "type_name": "odometry"
+        }
+      ],
+      "ec_factories": {
+        "TimerEC": {
+          "broker_name": "core",
+          "broker_type_name": "core",
+          "class_name": "execution_context_factory",
+          "identifier": "core://core/execution_context_factory/TimerEC::TimerEC",
+          "name": "TimerEC",
+          "type_name": "TimerEC"
+        },
+        "main_loop_ec": {
+          "broker_name": "core",
+          "broker_type_name": "core",
+          "class_name": "execution_context_factory",
+          "identifier": "core://core/execution_context_factory/main_loop_ec::main_loop_ec",
+          "name": "main_loop_ec",
+          "type_name": "main_loop_ec"
+        }
+      },
+      "ecs": {
+        "core://core/execution_context/odom_ec::TimerEC": {
+          "auto_start": true,
+          "broker_name": "core",
+          "broker_type_name": "core",
+          "class_name": "execution_context",
+          "identifier": "core://core/execution_context/odom_ec::TimerEC",
+          "name": "odom_ec",
+          "namespace": "",
+          "rate": 10.0,
+          "state": "STARTED",
+          "targets": [
+            {
+              "broker_name": "core",
+              "broker_type_name": "core",
+              "class_name": "container_process",
+              "container_name": "odometry0",
+              "name": "integrate0",
+              "namespace": "",
+              "type_name": "odometry_integrate:odometry0"
+            }
+          ],
+          "type_name": "TimerEC"
+        },
+        "core://core/execution_context/reloc_ec::TimerEC": {
+          "auto_start": true,
+          "broker_name": "core",
+          "broker_type_name": "core",
+          "class_name": "execution_context",
+          "identifier": "core://core/execution_context/reloc_ec::TimerEC",
+          "name": "reloc_ec",
+          "namespace": "",
+          "rate": 2.0,
+          "state": "STARTED",
+          "targets": [
+            {
+              "broker_name": "core",
+              "broker_type_name": "core",
+              "class_name": "process",
+              "container_name": null,
+              "name": "relocalize0",
+              "namespace": "",
+              "type_name": "relocalize"
+            }
+          ],
+          "type_name": "TimerEC"
+        }
+      },
+      "process_factories": [
+        {
+          "broker_name": "core",
+          "broker_type_name": "core",
+          "class_name": "process_factory",
+          "given_process_factory": {
+            "arguments": [
+              {
+                "default": {},
+                "description": {
+                  "text": "Default description for argument hint"
+                },
+                "name": "hint",
+                "schema": {
+                  "avro": {
+                    "doc": "平面上の姿勢",
+                    "fields": [
+                      {
+                        "default": {
+                          "x": 0.0,
+                          "y": 0.0
+                        },
+                        "name": "position",
+                        "type": {
+                          "doc": "平面上の点 [m]",
+                          "fields": [
+                            {
+                              "default": 0.0,
+                              "name": "x",
+                              "type": "double"
+                            },
+                            {
+                              "default": 0.0,
+                              "name": "y",
+                              "type": "double"
+                            }
+                          ],
+                          "name": "Point2D",
+                          "namespace": "examples.geometry",
+                          "type": "record"
+                        }
+                      },
+                      {
+                        "default": 0.0,
+                        "doc": "向き [rad]",
+                        "name": "theta",
+                        "type": "double"
+                      },
+                      {
+                        "default": "map",
+                        "doc": "座標系の名前",
+                        "name": "frame_id",
+                        "type": "string"
+                      }
+                    ],
+                    "name": "Pose2D",
+                    "namespace": "examples.geometry",
+                    "type": "record"
+                  },
+                  "fingerprint": "sha256:123b8c15cda217478b331e2133a5de7c5aafb8075d0ca203e8a7e7e50797cf9b",
+                  "name": "examples.geometry.Pose2D"
+                },
+                "type_name": "Object"
+              }
+            ],
+            "broker_name": "core",
+            "broker_type_name": "core",
+            "class_name": "process_factory",
+            "identifier": "core://core/process_factory/relocalize::relocalize",
+            "language": "rust",
+            "name": "relocalize",
+            "type_name": "relocalize"
+          },
+          "identifier": "core://core/process_factory/relocalize::relocalize",
+          "language": "rust",
+          "name": "relocalize",
+          "plugin": {
+            "abi": "c",
+            "path": "./target/debug/librelocalization.so"
+          },
+          "type_name": "relocalize"
+        }
+      ],
+      "processes": [
+        {
+          "arguments": [
+            {
+              "default": {},
+              "description": {
+                "text": "Default description for argument hint"
+              },
+              "name": "hint",
+              "schema": {
+                "avro": {
+                  "doc": "平面上の姿勢",
+                  "fields": [
+                    {
+                      "default": {
+                        "x": 0.0,
+                        "y": 0.0
+                      },
+                      "name": "position",
+                      "type": {
+                        "doc": "平面上の点 [m]",
+                        "fields": [
+                          {
+                            "default": 0.0,
+                            "name": "x",
+                            "type": "double"
+                          },
+                          {
+                            "default": 0.0,
+                            "name": "y",
+                            "type": "double"
+                          }
+                        ],
+                        "name": "Point2D",
+                        "namespace": "examples.geometry",
+                        "type": "record"
+                      }
+                    },
+                    {
+                      "default": 0.0,
+                      "doc": "向き [rad]",
+                      "name": "theta",
+                      "type": "double"
+                    },
+                    {
+                      "default": "map",
+                      "doc": "座標系の名前",
+                      "name": "frame_id",
+                      "type": "string"
+                    }
+                  ],
+                  "name": "Pose2D",
+                  "namespace": "examples.geometry",
+                  "type": "record"
+                },
+                "fingerprint": "sha256:123b8c15cda217478b331e2133a5de7c5aafb8075d0ca203e8a7e7e50797cf9b",
+                "name": "examples.geometry.Pose2D"
+              },
+              "type_name": "Object"
+            }
+          ],
+          "broker_name": "core",
+          "broker_type_name": "core",
+          "class_name": "process",
+          "container_name": null,
+          "container_type": null,
+          "description": {
+            "text": "Relocalizes from the hint pose. Returns the true pose of the simulated world."
+          },
+          "factory": "process_factory",
+          "identifier": "core://core/process/relocalize0::relocalize",
+          "language": "rust",
+          "name": "relocalize0",
+          "namespace": "",
+          "output_schema": {
+            "avro": {
+              "doc": "平面上の姿勢",
+              "fields": [
+                {
+                  "default": {
+                    "x": 0.0,
+                    "y": 0.0
+                  },
+                  "name": "position",
+                  "type": {
+                    "doc": "平面上の点 [m]",
+                    "fields": [
+                      {
+                        "default": 0.0,
+                        "name": "x",
+                        "type": "double"
+                      },
+                      {
+                        "default": 0.0,
+                        "name": "y",
+                        "type": "double"
+                      }
+                    ],
+                    "name": "Point2D",
+                    "namespace": "examples.geometry",
+                    "type": "record"
+                  }
+                },
+                {
+                  "default": 0.0,
+                  "doc": "向き [rad]",
+                  "name": "theta",
+                  "type": "double"
+                },
+                {
+                  "default": "map",
+                  "doc": "座標系の名前",
+                  "name": "frame_id",
+                  "type": "string"
+                }
+              ],
+              "name": "Pose2D",
+              "namespace": "examples.geometry",
+              "type": "record"
+            },
+            "fingerprint": "sha256:123b8c15cda217478b331e2133a5de7c5aafb8075d0ca203e8a7e7e50797cf9b",
+            "name": "examples.geometry.Pose2D"
+          },
+          "outputs": {
+            "default_value": null,
+            "enum_type": "Primitive",
+            "type_name": "Object"
+          },
+          "publishes": [],
+          "run_on": "updated",
+          "subscribes": {},
+          "type_name": "relocalize",
+          "use_memo": false
+        }
+      ],
+      "topics": []
+    },
+    "identifier": "core://core/broker_proxy/core::core",
+    "mastersystem": [],
+    "name": "core",
+    "subsystems": [],
+    "system_store": {
+      "broker_factories": [
+        "http",
+        "local"
+      ],
+      "broker_proxies": [],
+      "brokers": [
+        "http",
+        "local"
+      ],
+      "uuid": "05ef58fe-1624-4710-baac-8240827d31cb"
+    },
+    "type_name": "core"
+  },
+  "transforms": []
+}
